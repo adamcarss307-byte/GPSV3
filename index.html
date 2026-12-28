@@ -451,7 +451,7 @@ function overlaps(a,b){
  return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 }
 function update(dt){
- const speed=s(220),gravity=s(1450),jumpPower=s(760);
+ const speed=s(180),gravity=s(1450),jumpPower=s(760);
  player.vx=0;
  if(keys.left){player.vx=-speed;player.face=-1}
  if(keys.right){player.vx=speed;player.face=1}
