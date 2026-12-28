@@ -8,7 +8,7 @@
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;background:#eef2f3;color:#17333d;padding:15px}
 .box{max-width:1250px;margin:auto}
-h1{text-align:center;color:#17333d}
+h1{text-align:center}
 .layout{display:grid;grid-template-columns:420px 1fr;gap:20px;align-items:start}
 .card{background:#fff;border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 8px 25px #0001}
 input,textarea{width:100%;padding:13px;margin:6px 0 12px;border:2px solid #dcebee;border-radius:12px;font-size:16px}
@@ -18,98 +18,95 @@ button{width:100%;padding:14px;border:0;border-radius:12px;background:#5f9296;co
 .danger{background:#ffe5e5;color:#c62828}
 .small{width:auto;padding:8px 13px;font-size:14px}
 .item{border:2px solid #edf3f4;border-radius:15px;padding:14px;margin:12px 0}
-.colors{display:flex;gap:9px;flex-wrap:wrap}
-.swatch{width:42px;height:42px;border-radius:50%;cursor:pointer;border:3px solid #fff;box-shadow:0 2px 8px #0003}
+.templates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.templateBtn{margin:0;padding:16px 8px;border:3px solid transparent}
+.templateBtn.active{border-color:#111;transform:scale(1.02)}
+.tClassic{background:linear-gradient(90deg,#6f9ea3 40%,#e8c7b8 40%);color:#111}
+.tDark{background:linear-gradient(90deg,#151515 40%,#c9a227 40%);color:#fff}
+.tMinimal{background:#fff;color:#111;border-color:#ddd}
+.tBlue{background:linear-gradient(90deg,#123f6d 40%,#dbeafe 40%);color:#111}
 
-/* CV */
 .cvWrap{overflow:auto;padding:5px}
 #cv{
-  --side:#6f9ea3;
-  --head:#e8c7b8;
-  width:794px;
-  min-height:1123px;
-  margin:auto;
-  background:#fff;
-  display:grid;
-  grid-template-columns:285px 1fr;
-  grid-template-rows:245px 1fr;
-  box-shadow:0 12px 40px #0003;
-  direction:ltr;
-  text-align:left;
-  overflow:hidden;
+  --side:#6f9ea3;--head:#e8c7b8;--accent:#6f9ea3;
+  width:794px;min-height:1123px;margin:auto;background:#fff;
+  display:grid;grid-template-columns:285px 1fr;grid-template-rows:245px 1fr;
+  box-shadow:0 12px 40px #0003;direction:ltr;text-align:left;overflow:hidden;
 }
-.photoBox{
-  background:var(--side);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:28px;
-}
-.photoCircle{
-  width:190px;height:190px;border-radius:50%;
-  border:5px solid #fff;overflow:hidden;background:#dcebee;
-  display:flex;align-items:center;justify-content:center;
-  color:#5f7d82;font-weight:bold;text-align:center;
-}
+.photoBox{background:var(--side);display:flex;align-items:center;justify-content:center;padding:28px}
+.photoCircle{width:190px;height:190px;border-radius:50%;border:5px solid #fff;overflow:hidden;background:#dcebee;display:flex;align-items:center;justify-content:center;color:#5f7d82;font-weight:bold}
 .photoCircle img{width:100%;height:100%;object-fit:cover;display:none}
-.nameBox{
-  background:var(--head);
-  padding:58px 42px;
-  display:flex;flex-direction:column;justify-content:center;
-}
-.cvName{
-  font-size:43px;line-height:1.08;font-weight:800;
-  letter-spacing:1px;text-transform:uppercase;color:#111;
-  overflow-wrap:anywhere;
-}
+.nameBox{background:var(--head);padding:58px 42px;display:flex;flex-direction:column;justify-content:center}
+.cvName{font-size:43px;line-height:1.08;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#111;overflow-wrap:anywhere}
 .cvJob{font-size:20px;font-style:italic;margin-top:12px;color:#333}
-.sidebar{
-  background:var(--side);color:#fff;
-  padding:38px 34px;line-height:1.65;
-}
+.sidebar{background:var(--side);color:#fff;padding:38px 34px;line-height:1.65}
 .main{padding:38px 42px;line-height:1.6;color:#222}
 .sideSection{margin-bottom:42px}
-.sideSection h2,.mainSection h2{
-  font-size:19px;letter-spacing:1px;text-transform:uppercase;
-  margin:0 0 18px;
-}
+.sideSection h2,.mainSection h2{font-size:19px;letter-spacing:1px;text-transform:uppercase;margin:0 0 18px}
 .mainSection{margin-bottom:38px}
 .mainSection h2{display:flex;align-items:center;gap:12px;color:#111}
-.mainSection h2:before{
-  content:"➤";color:var(--side);font-size:22px;
-}
+.mainSection h2:before{content:"➤";color:var(--accent);font-size:22px}
 .cvItem{margin-bottom:22px}
 .cvItem b{display:block;text-transform:uppercase;font-size:16px}
-.cvItem .sub{font-size:16px}
-.cvItem .date{font-size:15px;color:#444}
 .contactLine{margin:12px 0;overflow-wrap:anywhere}
 .listLine{margin:7px 0}
-@media(max-width:1000px){
-  .layout{grid-template-columns:1fr}
-  #cv{transform-origin:top right}
-}
+
+/* Dark Pro */
+#cv.dark{--side:#151515;--head:#242424;--accent:#c9a227;font-family:Georgia,serif}
+#cv.dark .cvName{color:#c9a227}
+#cv.dark .cvJob{color:#eee}
+#cv.dark .photoCircle{border-color:#c9a227;border-radius:24px}
+#cv.dark .sideSection h2{color:#c9a227;border-bottom:1px solid #c9a227;padding-bottom:8px}
+#cv.dark .mainSection h2{border-bottom:2px solid #c9a227;padding-bottom:8px}
+#cv.dark .mainSection h2:before{content:"◆";font-size:15px}
+
+/* Minimal */
+#cv.minimal{--side:#fff;--head:#fff;--accent:#111;grid-template-columns:250px 1fr}
+#cv.minimal .photoBox{border-right:1px solid #ddd}
+#cv.minimal .sidebar{background:#fff;color:#222;border-right:1px solid #ddd}
+#cv.minimal .nameBox{border-bottom:3px solid #111}
+#cv.minimal .cvName{font-size:38px;letter-spacing:3px;font-weight:500}
+#cv.minimal .cvJob{font-style:normal;letter-spacing:2px;text-transform:uppercase;font-size:16px}
+#cv.minimal .photoCircle{border-color:#111;width:165px;height:165px}
+#cv.minimal .sideSection h2,#cv.minimal .mainSection h2{font-size:15px;letter-spacing:3px}
+#cv.minimal .mainSection h2:before{content:"";width:28px;height:2px;background:#111}
+
+/* Modern Blue */
+#cv.blue{--side:#123f6d;--head:#dbeafe;--accent:#1677ff}
+#cv.blue .cvName{color:#123f6d}
+#cv.blue .photoCircle{border-radius:28px;border-color:#7db8ff}
+#cv.blue .nameBox{border-bottom:7px solid #1677ff}
+#cv.blue .sideSection h2{color:#9fd0ff}
+#cv.blue .mainSection h2{color:#123f6d;background:#eef6ff;padding:9px 12px;border-radius:8px}
+#cv.blue .mainSection h2:before{content:"●";font-size:13px}
+#cv.blue .cvItem{border-left:3px solid #b9d9ff;padding-left:14px}
+
+@media(max-width:1000px){.layout{grid-template-columns:1fr}}
 @media print{
   body{background:#fff;padding:0}
   body *{visibility:hidden}
   #cv,#cv *{visibility:visible}
-  #cv{
-    position:absolute;top:0;left:0;
-    width:210mm;height:297mm;min-height:297mm;
-    box-shadow:none;
-    -webkit-print-color-adjust:exact;
-    print-color-adjust:exact;
-  }
+  #cv{position:absolute;top:0;left:0;width:210mm;height:297mm;min-height:297mm;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   @page{size:A4;margin:0}
 }
 </style>
 </head>
 <body>
-
 <div class="box">
 <h1>📄 صانع CV احترافي</h1>
-
 <div class="layout">
 <div>
+
+<div class="card">
+<h2>🎨 اختار التصميم</h2>
+<div class="templates">
+<button class="templateBtn tClassic" data-template="classic" onclick="setTemplate('classic')">Classic</button>
+<button class="templateBtn tDark" data-template="dark" onclick="setTemplate('dark')">Dark Pro</button>
+<button class="templateBtn tMinimal" data-template="minimal" onclick="setTemplate('minimal')">Minimal</button>
+<button class="templateBtn tBlue" data-template="blue" onclick="setTemplate('blue')">Modern Blue</button>
+</div>
+</div>
+
 <div class="card">
 <h2>👤 المعلومات</h2>
 <label>الصورة الشخصية</label>
@@ -137,29 +134,16 @@ button{width:100%;padding:14px;border:0;border-radius:12px;background:#5f9296;co
 <div class="card">
 <h2>⭐ المهارات واللغات</h2>
 <label>اللغات، كل لغة في سطر</label>
-<textarea id="languages" placeholder="العربية: اللغة الأم&#10;الفرنسية: مستوى جيد"></textarea>
+<textarea id="languages"></textarea>
 <label>مهارات الحاسوب، كل مهارة في سطر</label>
-<textarea id="computerSkills" placeholder="Word&#10;Excel&#10;PowerPoint"></textarea>
+<textarea id="computerSkills"></textarea>
 <label>مهارات أخرى، كل مهارة في سطر</label>
-<textarea id="skills" placeholder="خدمة الزبناء&#10;العمل الجماعي"></textarea>
-</div>
-
-<div class="card">
-<h2>🎨 الألوان</h2>
-<p>لون الجنب</p>
-<div class="colors">
-<div class="swatch" style="background:#6f9ea3" onclick="setTheme('#6f9ea3','#e8c7b8')"></div>
-<div class="swatch" style="background:#173f5f" onclick="setTheme('#173f5f','#d9e6f2')"></div>
-<div class="swatch" style="background:#2e7d5b" onclick="setTheme('#2e7d5b','#dcefe4')"></div>
-<div class="swatch" style="background:#5b4b8a" onclick="setTheme('#5b4b8a','#e4def5')"></div>
-<div class="swatch" style="background:#222" onclick="setTheme('#222','#e5e5e5')"></div>
-<div class="swatch" style="background:#a44a4a" onclick="setTheme('#a44a4a','#f3dddd')"></div>
-</div>
+<textarea id="skills"></textarea>
 </div>
 
 <div class="card">
 <button onclick="window.print()">🖨️ تحميل CV PDF</button>
-<button class="secondary" onclick="fillExample()">عمر مثال بحال الصورة</button>
+<button class="secondary" onclick="fillExample()">عمر مثال جاهز</button>
 <button class="danger" onclick="clearCV()">مسح كلشي</button>
 </div>
 </div>
@@ -167,237 +151,147 @@ button{width:100%;padding:14px;border:0;border-radius:12px;background:#5f9296;co
 <div class="cvWrap">
 <div id="cv">
 <div class="photoBox">
-<div class="photoCircle">
-<span id="photoText">PHOTO</span>
-<img id="previewPhoto" alt="">
+<div class="photoCircle"><span id="photoText">PHOTO</span><img id="previewPhoto" alt=""></div>
 </div>
-</div>
-
 <div class="nameBox">
 <div class="cvName" id="previewName">YOUR NAME</div>
 <div class="cvJob" id="previewJob">Your profession</div>
 </div>
-
 <aside class="sidebar">
-<div class="sideSection">
-<h2>Profile</h2>
-<p id="previewProfile">Write a short profile about yourself.</p>
-</div>
-
-<div class="sideSection">
-<h2>Contact Me</h2>
+<div class="sideSection"><h2>Profile</h2><p id="previewProfile"></p></div>
+<div class="sideSection"><h2>Contact Me</h2>
 <div class="contactLine" id="previewPhone"></div>
 <div class="contactLine" id="previewEmail"></div>
-<div class="contactLine" id="previewAddress"></div>
-</div>
-
-<div class="sideSection">
-<h2>Skills</h2>
-<div id="previewSkills"></div>
-</div>
+<div class="contactLine" id="previewAddress"></div></div>
+<div class="sideSection"><h2>Skills</h2><div id="previewSkills"></div></div>
 </aside>
-
 <main class="main">
-<div class="mainSection">
-<h2>Education</h2>
-<div id="previewEducation"></div>
-</div>
-
-<div class="mainSection">
-<h2>Language</h2>
-<div id="previewLanguages"></div>
-</div>
-
-<div class="mainSection">
-<h2>Computer Skills</h2>
-<div id="previewComputerSkills"></div>
-</div>
-
-<div class="mainSection">
-<h2>Work Experience</h2>
-<div id="previewExperience"></div>
-</div>
+<div class="mainSection"><h2>Education</h2><div id="previewEducation"></div></div>
+<div class="mainSection"><h2>Language</h2><div id="previewLanguages"></div></div>
+<div class="mainSection"><h2>Computer Skills</h2><div id="previewComputerSkills"></div></div>
+<div class="mainSection"><h2>Work Experience</h2><div id="previewExperience"></div></div>
 </main>
 </div>
 </div>
+
 </div>
 </div>
 
 <script>
 const $=id=>document.getElementById(id);
-
 let data=JSON.parse(localStorage.getItem("proCvData")||"null")||{
-  name:"",job:"",profile:"",phone:"",email:"",address:"",
-  languages:"",computerSkills:"",skills:"",
-  side:"#6f9ea3",head:"#e8c7b8",photo:"",
-  educations:[{title:"",school:"",date:""}],
-  experiences:[{title:"",company:"",date:"",desc:""}]
+ name:"",job:"",profile:"",phone:"",email:"",address:"",
+ languages:"",computerSkills:"",skills:"",photo:"",template:"classic",
+ educations:[{title:"",school:"",date:""}],
+ experiences:[{title:"",company:"",date:"",desc:""}]
 };
+if(!data.template)data.template="classic";
 
-function save(){
-  try{localStorage.setItem("proCvData",JSON.stringify(data));}catch(e){}
-}
-function esc(text){
-  return String(text||"")
-    .replaceAll("&","&amp;").replaceAll("<","&lt;")
-    .replaceAll(">","&gt;").replaceAll('"',"&quot;");
-}
-function lines(text){
-  return String(text||"").split("\n").map(x=>x.trim()).filter(Boolean)
-    .map(x=>'<div class="listLine">'+esc(x)+"</div>").join("");
-}
-function setTheme(side,head){
-  data.side=side;data.head=head;save();renderPreview();
-}
-function updateField(field,value){
-  data[field]=value;save();renderPreview();
-}
-function addEducation(){
-  data.educations.push({title:"",school:"",date:""});
-  save();render();
-}
-function removeEducation(i){
-  data.educations.splice(i,1);save();render();
-}
-function updateEducation(i,field,value){
-  data.educations[i][field]=value;save();renderPreview();
-}
-function addExperience(){
-  data.experiences.push({title:"",company:"",date:"",desc:""});
-  save();render();
-}
-function removeExperience(i){
-  data.experiences.splice(i,1);save();render();
-}
-function updateExperience(i,field,value){
-  data.experiences[i][field]=value;save();renderPreview();
-}
+function save(){try{localStorage.setItem("proCvData",JSON.stringify(data))}catch(e){}}
+function esc(t){return String(t||"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;")}
+function lines(t){return String(t||"").split("\n").map(x=>x.trim()).filter(Boolean).map(x=>'<div class="listLine">'+esc(x)+"</div>").join("")}
+function setTemplate(name){data.template=name;save();renderPreview()}
+function updateField(f,v){data[f]=v;save();renderPreview()}
+function addEducation(){data.educations.push({title:"",school:"",date:""});save();render()}
+function removeEducation(i){data.educations.splice(i,1);save();render()}
+function updateEducation(i,f,v){data.educations[i][f]=v;save();renderPreview()}
+function addExperience(){data.experiences.push({title:"",company:"",date:"",desc:""});save();render()}
+function removeExperience(i){data.experiences.splice(i,1);save();render()}
+function updateExperience(i,f,v){data.experiences[i][f]=v;save();renderPreview()}
 
 function renderForms(){
-  ["name","job","profile","phone","email","address",
-   "languages","computerSkills","skills"]
-   .forEach(f=>{$(f).value=data[f]||"";});
+ ["name","job","profile","phone","email","address","languages","computerSkills","skills"]
+ .forEach(f=>{$(f).value=data[f]||""});
 
-  $("educationForm").innerHTML=data.educations.map((x,i)=>`
-    <div class="item">
-      <input placeholder="الجامعة أو المعهد" value="${esc(x.school)}"
-        oninput="updateEducation(${i},'school',this.value)">
-      <input placeholder="التخصص أو الشهادة" value="${esc(x.title)}"
-        oninput="updateEducation(${i},'title',this.value)">
-      <input placeholder="المدة، مثال: 2017 - 2021" value="${esc(x.date)}"
-        oninput="updateEducation(${i},'date',this.value)">
-      <button class="danger small" onclick="removeEducation(${i})">حذف</button>
-    </div>`).join("");
+ $("educationForm").innerHTML=data.educations.map((x,i)=>`
+ <div class="item">
+ <input placeholder="الجامعة أو المعهد" value="${esc(x.school)}" oninput="updateEducation(${i},'school',this.value)">
+ <input placeholder="التخصص أو الشهادة" value="${esc(x.title)}" oninput="updateEducation(${i},'title',this.value)">
+ <input placeholder="المدة" value="${esc(x.date)}" oninput="updateEducation(${i},'date',this.value)">
+ <button class="danger small" onclick="removeEducation(${i})">حذف</button>
+ </div>`).join("");
 
-  $("experienceForm").innerHTML=data.experiences.map((x,i)=>`
-    <div class="item">
-      <input placeholder="الشركة أو الجمعية" value="${esc(x.company)}"
-        oninput="updateExperience(${i},'company',this.value)">
-      <input placeholder="المنصب" value="${esc(x.title)}"
-        oninput="updateExperience(${i},'title',this.value)">
-      <input placeholder="المدة" value="${esc(x.date)}"
-        oninput="updateExperience(${i},'date',this.value)">
-      <textarea placeholder="شنو كنتي كتدير؟"
-        oninput="updateExperience(${i},'desc',this.value)">${esc(x.desc)}</textarea>
-      <button class="danger small" onclick="removeExperience(${i})">حذف</button>
-    </div>`).join("");
+ $("experienceForm").innerHTML=data.experiences.map((x,i)=>`
+ <div class="item">
+ <input placeholder="الشركة أو الجمعية" value="${esc(x.company)}" oninput="updateExperience(${i},'company',this.value)">
+ <input placeholder="المنصب" value="${esc(x.title)}" oninput="updateExperience(${i},'title',this.value)">
+ <input placeholder="المدة" value="${esc(x.date)}" oninput="updateExperience(${i},'date',this.value)">
+ <textarea placeholder="شنو كنتي كتدير؟" oninput="updateExperience(${i},'desc',this.value)">${esc(x.desc)}</textarea>
+ <button class="danger small" onclick="removeExperience(${i})">حذف</button>
+ </div>`).join("");
 }
 
 function renderPreview(){
-  const cv=$("cv");
-  cv.style.setProperty("--side",data.side);
-  cv.style.setProperty("--head",data.head);
-
-  $("previewName").textContent=data.name||"YOUR NAME";
-  $("previewJob").textContent=data.job||"Your profession";
-  $("previewProfile").textContent=
-    data.profile||"Write a short profile about yourself.";
-  $("previewPhone").textContent=data.phone?"☎ "+data.phone:"";
-  $("previewEmail").textContent=data.email?"✉ "+data.email:"";
-  $("previewAddress").textContent=data.address?"⌂ "+data.address:"";
-  $("previewSkills").innerHTML=lines(data.skills);
-  $("previewLanguages").innerHTML=lines(data.languages);
-  $("previewComputerSkills").innerHTML=lines(data.computerSkills);
-
-  $("previewEducation").innerHTML=
-    data.educations.filter(x=>x.school||x.title).map(x=>`
-      <div class="cvItem">
-        <b>${esc(x.school)}</b>
-        <div class="sub">${esc(x.title)}</div>
-        <div class="date">${esc(x.date)}</div>
-      </div>`).join("");
-
-  $("previewExperience").innerHTML=
-    data.experiences.filter(x=>x.company||x.title).map(x=>`
-      <div class="cvItem">
-        <b>${esc(x.company)}</b>
-        <div class="sub">${esc(x.title)}</div>
-        <div class="date">${esc(x.date)}</div>
-        <p>${esc(x.desc)}</p>
-      </div>`).join("");
-
-  if(data.photo){
-    $("previewPhoto").src=data.photo;
-    $("previewPhoto").style.display="block";
-    $("photoText").style.display="none";
-  }else{
-    $("previewPhoto").style.display="none";
-    $("photoText").style.display="block";
-  }
-}
-
-function render(){
-  renderForms();
-  renderPreview();
-}
-
-function fillExample(){
-  data={
-    name:"Olivia Wilson",
-    job:"Student",
-    profile:"Business Administration student. I consider myself a responsible and orderly person. I am looking forward to my first work experience.",
-    phone:"(123) 456-7890",
-    email:"hello@reallygreatsite.com",
-    address:"123 Anywhere St., Any city, State, Country 12345",
-    languages:"Native English.\nAdvanced Spanish.",
-    computerSkills:"Text processor.\nSpreadsheet.\nSlide presentation.",
-    skills:"Responsible\nOrganized\nTeamwork",
-    side:"#6f9ea3",head:"#e8c7b8",photo:data.photo||"",
-    educations:[
-      {school:"Milemora University",title:"Business Administration career, in progress.",date:""},
-      {school:"Brayershire College",title:"",date:"2017-2021"}
-    ],
-    experiences:[{
-      company:"Velveral Foods Inc",
-      title:"Volunteer Experience",
-      date:"",
-      desc:"Participation in collections to distribute in low-income schools."
-    }]
-  };
-  save();render();
-}
-
-function clearCV(){
-  if(!confirm("غادي تمسح CV كامل. متأكد؟"))return;
-  localStorage.removeItem("proCvData");
-  location.reload();
-}
-
-["name","job","profile","phone","email","address",
- "languages","computerSkills","skills"]
- .forEach(f=>{
-   $(f).addEventListener("input",e=>updateField(f,e.target.value));
+ $("cv").className=data.template==="classic"?"":data.template;
+ document.querySelectorAll(".templateBtn").forEach(btn=>{
+   btn.classList.toggle("active",btn.dataset.template===data.template);
  });
 
+ $("previewName").textContent=data.name||"YOUR NAME";
+ $("previewJob").textContent=data.job||"Your profession";
+ $("previewProfile").textContent=data.profile||"Write a short profile about yourself.";
+ $("previewPhone").textContent=data.phone?"☎ "+data.phone:"";
+ $("previewEmail").textContent=data.email?"✉ "+data.email:"";
+ $("previewAddress").textContent=data.address?"⌂ "+data.address:"";
+ $("previewSkills").innerHTML=lines(data.skills);
+ $("previewLanguages").innerHTML=lines(data.languages);
+ $("previewComputerSkills").innerHTML=lines(data.computerSkills);
+
+ $("previewEducation").innerHTML=data.educations
+ .filter(x=>x.school||x.title).map(x=>`
+ <div class="cvItem"><b>${esc(x.school)}</b>
+ <div>${esc(x.title)}</div><div>${esc(x.date)}</div></div>`).join("");
+
+ $("previewExperience").innerHTML=data.experiences
+ .filter(x=>x.company||x.title).map(x=>`
+ <div class="cvItem"><b>${esc(x.company)}</b>
+ <div>${esc(x.title)}</div><div>${esc(x.date)}</div>
+ <p>${esc(x.desc)}</p></div>`).join("");
+
+ if(data.photo){
+   $("previewPhoto").src=data.photo;
+   $("previewPhoto").style.display="block";
+   $("photoText").style.display="none";
+ }else{
+   $("previewPhoto").style.display="none";
+   $("photoText").style.display="block";
+ }
+}
+function render(){renderForms();renderPreview()}
+
+function fillExample(){
+ const oldPhoto=data.photo, oldTemplate=data.template;
+ data={
+  name:"Olivia Wilson",job:"Student",
+  profile:"Business Administration student. I consider myself a responsible and orderly person. I am looking forward to my first work experience.",
+  phone:"(123) 456-7890",email:"hello@reallygreatsite.com",
+  address:"123 Anywhere St., Any city, State, Country 12345",
+  languages:"Native English.\nAdvanced Spanish.",
+  computerSkills:"Text processor.\nSpreadsheet.\nSlide presentation.",
+  skills:"Responsible\nOrganized\nTeamwork",
+  photo:oldPhoto,template:oldTemplate,
+  educations:[
+   {school:"Milemora University",title:"Business Administration career, in progress.",date:""},
+   {school:"Brayershire College",title:"",date:"2017-2021"}
+  ],
+  experiences:[{company:"Velveral Foods Inc",title:"Volunteer Experience",date:"",
+   desc:"Participation in collections to distribute in low-income schools."}]
+ };
+ save();render();
+}
+function clearCV(){
+ if(!confirm("غادي تمسح CV كامل. متأكد؟"))return;
+ localStorage.removeItem("proCvData");location.reload();
+}
+
+["name","job","profile","phone","email","address","languages","computerSkills","skills"]
+.forEach(f=>{$(f).addEventListener("input",e=>updateField(f,e.target.value))});
+
 $("photo").addEventListener("change",e=>{
-  const file=e.target.files[0];
-  if(!file)return;
-  const reader=new FileReader();
-  reader.onload=()=>{
-    data.photo=reader.result;
-    save();renderPreview();
-  };
-  reader.readAsDataURL(file);
+ const file=e.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{data.photo=reader.result;save();renderPreview()};
+ reader.readAsDataURL(file);
 });
 
 render();
