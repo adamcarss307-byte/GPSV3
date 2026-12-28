@@ -14,6 +14,7 @@ h1{text-align:center}
 input,textarea,select{width:100%;padding:13px;margin:6px 0 12px;border:2px solid #dcebee;border-radius:12px;font-size:16px;background:#fff}
 textarea{min-height:85px;resize:vertical}
 button{width:100%;padding:14px;border:0;border-radius:12px;background:#5f9296;color:#fff;font-size:16px;font-weight:bold;cursor:pointer;margin-top:8px}
+button:disabled{opacity:.6;cursor:wait}
 .secondary{background:#e8c7b8;color:#17333d}
 .danger{background:#ffe5e5;color:#c62828}
 .small{width:auto;padding:8px 13px;font-size:14px}
@@ -26,13 +27,14 @@ button{width:100%;padding:14px;border:0;border-radius:12px;background:#5f9296;co
 .tDark{background:linear-gradient(90deg,#151515 40%,#c9a227 40%);color:#fff}
 .tMinimal{background:#fff;color:#111;border-color:#ddd}
 .tBlue{background:linear-gradient(90deg,#123f6d 40%,#dbeafe 40%);color:#111}
+.message{font-weight:bold;line-height:1.7}
 
 .cvWrap{overflow:auto;padding:5px}
 #cv{
-  --side:#6f9ea3;--head:#e8c7b8;--accent:#6f9ea3;
-  width:794px;min-height:1123px;margin:auto;background:#fff;
-  display:grid;grid-template-columns:285px 1fr;grid-template-rows:245px 1fr;
-  box-shadow:0 12px 40px #0003;direction:ltr;text-align:left;overflow:hidden;
+ --side:#6f9ea3;--head:#e8c7b8;--accent:#6f9ea3;
+ width:794px;min-height:1123px;margin:auto;background:#fff;
+ display:grid;grid-template-columns:285px 1fr;grid-template-rows:245px 1fr;
+ box-shadow:0 12px 40px #0003;direction:ltr;text-align:left;overflow:hidden;
 }
 #cv.rtl{direction:rtl;text-align:right}
 #cv.rtl .cvName{text-transform:none;letter-spacing:0}
@@ -87,17 +89,18 @@ button{width:100%;padding:14px;border:0;border-radius:12px;background:#5f9296;co
 
 @media(max-width:1000px){.layout{grid-template-columns:1fr}}
 @media print{
-  body{background:#fff;padding:0}
-  body *{visibility:hidden}
-  #cv,#cv *{visibility:visible}
-  #cv{position:absolute;top:0;left:0;width:210mm;height:297mm;min-height:297mm;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  @page{size:A4;margin:0}
+ body{background:#fff;padding:0}
+ body *{visibility:hidden}
+ #cv,#cv *{visibility:visible}
+ #cv{position:absolute;top:0;left:0;width:210mm;height:297mm;min-height:297mm;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ @page{size:A4;margin:0}
 }
 </style>
 </head>
 <body>
 <div class="box">
 <h1 id="pageTitle"></h1>
+
 <div class="layout">
 <div>
 
@@ -109,6 +112,21 @@ button{width:100%;padding:14px;border:0;border-radius:12px;background:#5f9296;co
 <button class="languageBtn" data-lang="de" onclick="setLanguage('de')">🇩🇪 Deutsch</button>
 <button class="languageBtn" data-lang="es" onclick="setLanguage('es')">🇪🇸 Español</button>
 </div>
+</div>
+
+<div class="card">
+<h2 id="translateTitle"></h2>
+<label id="sourceLabel"></label>
+<select id="sourceLanguage">
+<option value="ar">🇲🇦 العربية</option>
+<option value="fr">🇫🇷 Français</option>
+<option value="de">🇩🇪 Deutsch</option>
+<option value="es">🇪🇸 Español</option>
+<option value="en">🇬🇧 English</option>
+</select>
+<p id="translateHelp"></p>
+<button id="translateBtn" onclick="translateInformation()"></button>
+<p id="translateMessage" class="message"></p>
 </div>
 
 <div class="card">
@@ -160,30 +178,57 @@ button{width:100%;padding:14px;border:0;border-radius:12px;background:#5f9296;co
 <button id="exampleBtn" class="secondary" onclick="fillExample()"></button>
 <button id="clearBtn" class="danger" onclick="clearCV()"></button>
 </div>
+
 </div>
 
 <div class="cvWrap">
 <div id="cv">
 <div class="photoBox">
-<div class="photoCircle"><span id="photoText">PHOTO</span><img id="previewPhoto" alt=""></div>
+<div class="photoCircle">
+<span id="photoText">PHOTO</span>
+<img id="previewPhoto" alt="">
 </div>
+</div>
+
 <div class="nameBox">
 <div class="cvName" id="previewName"></div>
 <div class="cvJob" id="previewJob"></div>
 </div>
+
 <aside class="sidebar">
-<div class="sideSection"><h2 id="cvProfileTitle"></h2><p id="previewProfile"></p></div>
-<div class="sideSection"><h2 id="cvContactTitle"></h2>
+<div class="sideSection">
+<h2 id="cvProfileTitle"></h2>
+<p id="previewProfile"></p>
+</div>
+<div class="sideSection">
+<h2 id="cvContactTitle"></h2>
 <div class="contactLine" id="previewPhone"></div>
 <div class="contactLine" id="previewEmail"></div>
-<div class="contactLine" id="previewAddress"></div></div>
-<div class="sideSection"><h2 id="cvSkillsTitle"></h2><div id="previewSkills"></div></div>
+<div class="contactLine" id="previewAddress"></div>
+</div>
+<div class="sideSection">
+<h2 id="cvSkillsTitle"></h2>
+<div id="previewSkills"></div>
+</div>
 </aside>
+
 <main class="main">
-<div class="mainSection"><h2 id="cvEducationTitle"></h2><div id="previewEducation"></div></div>
-<div class="mainSection"><h2 id="cvLanguageTitle"></h2><div id="previewLanguages"></div></div>
-<div class="mainSection"><h2 id="cvComputerTitle"></h2><div id="previewComputerSkills"></div></div>
-<div class="mainSection"><h2 id="cvExperienceTitle"></h2><div id="previewExperience"></div></div>
+<div class="mainSection">
+<h2 id="cvEducationTitle"></h2>
+<div id="previewEducation"></div>
+</div>
+<div class="mainSection">
+<h2 id="cvLanguageTitle"></h2>
+<div id="previewLanguages"></div>
+</div>
+<div class="mainSection">
+<h2 id="cvComputerTitle"></h2>
+<div id="previewComputerSkills"></div>
+</div>
+<div class="mainSection">
+<h2 id="cvExperienceTitle"></h2>
+<div id="previewExperience"></div>
+</div>
 </main>
 </div>
 </div>
@@ -197,6 +242,11 @@ const $=id=>document.getElementById(id);
 const translations={
 ar:{
  dir:"rtl",title:"📄 صانع CV احترافي",language:"🌍 لغة الصفحة",
+ translate:"🌐 ترجمة المعلومات",source:"المعلومات مكتوبة بأي لغة؟",
+ translateHelp:"اختار لغة الصفحة من الفوق، ومن بعد اضغط الترجمة. مثلا المعلومات بالعربية ولغة الصفحة فرنسية، غادي يترجمهم للفرنسية.",
+ translateBtn:"🌐 ترجم المعلومات",translating:"⏳ كنترجم المعلومات...",
+ translated:"✅ سالات الترجمة",sameLanguage:"⚠️ لغة المعلومات ولغة الصفحة بحال بحال.",
+ translateError:"⚠️ ما قدرناش نترجمو. تأكد من الإنترنت وعاود المحاولة.",
  template:"🎨 اختار التصميم",info:"👤 المعلومات",photo:"الصورة الشخصية",
  name:"الاسم الكامل",job:"المهنة أو التخصص",profile:"نبذة قصيرة عليك",
  phone:"رقم الهاتف",email:"البريد الإلكتروني",address:"المدينة والعنوان",
@@ -216,6 +266,11 @@ ar:{
 },
 fr:{
  dir:"ltr",title:"📄 Créateur de CV professionnel",language:"🌍 Langue de la page",
+ translate:"🌐 Traduire les informations",source:"Dans quelle langue sont les informations ?",
+ translateHelp:"Choisissez la langue de la page ci-dessus, puis lancez la traduction.",
+ translateBtn:"🌐 Traduire les informations",translating:"⏳ Traduction en cours...",
+ translated:"✅ Traduction terminée",sameLanguage:"⚠️ Les deux langues sont identiques.",
+ translateError:"⚠️ Traduction impossible. Vérifiez Internet et réessayez.",
  template:"🎨 Choisir le modèle",info:"👤 Informations",photo:"Photo personnelle",
  name:"Nom complet",job:"Profession ou spécialité",profile:"Présentation courte",
  phone:"Numéro de téléphone",email:"Adresse e-mail",address:"Ville et adresse",
@@ -235,6 +290,11 @@ fr:{
 },
 de:{
  dir:"ltr",title:"📄 Professioneller Lebenslauf-Ersteller",language:"🌍 Seitensprache",
+ translate:"🌐 Informationen übersetzen",source:"In welcher Sprache sind die Informationen?",
+ translateHelp:"Wählen Sie oben die Seitensprache und starten Sie dann die Übersetzung.",
+ translateBtn:"🌐 Informationen übersetzen",translating:"⏳ Übersetzung läuft...",
+ translated:"✅ Übersetzung abgeschlossen",sameLanguage:"⚠️ Beide Sprachen sind gleich.",
+ translateError:"⚠️ Übersetzung nicht möglich. Prüfen Sie die Internetverbindung.",
  template:"🎨 Design auswählen",info:"👤 Informationen",photo:"Persönliches Foto",
  name:"Vollständiger Name",job:"Beruf oder Fachgebiet",profile:"Kurzes Profil",
  phone:"Telefonnummer",email:"E-Mail-Adresse",address:"Stadt und Adresse",
@@ -254,6 +314,11 @@ de:{
 },
 es:{
  dir:"ltr",title:"📄 Creador de CV profesional",language:"🌍 Idioma de la página",
+ translate:"🌐 Traducir la información",source:"¿En qué idioma está la información?",
+ translateHelp:"Elige el idioma de la página arriba y después inicia la traducción.",
+ translateBtn:"🌐 Traducir la información",translating:"⏳ Traduciendo...",
+ translated:"✅ Traducción terminada",sameLanguage:"⚠️ Los dos idiomas son iguales.",
+ translateError:"⚠️ No se pudo traducir. Comprueba Internet e inténtalo otra vez.",
  template:"🎨 Elegir diseño",info:"👤 Información",photo:"Foto personal",
  name:"Nombre completo",job:"Profesión o especialidad",profile:"Perfil breve",
  phone:"Número de teléfono",email:"Correo electrónico",address:"Ciudad y dirección",
@@ -285,8 +350,15 @@ if(!data.language)data.language="ar";
 
 function t(){return translations[data.language]}
 function save(){try{localStorage.setItem("proCvData",JSON.stringify(data))}catch(e){}}
-function esc(v){return String(v||"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;")}
-function lines(v){return String(v||"").split("\n").map(x=>x.trim()).filter(Boolean).map(x=>'<div class="listLine">'+esc(x)+"</div>").join("")}
+function esc(v){
+ return String(v||"")
+ .replaceAll("&","&amp;").replaceAll("<","&lt;")
+ .replaceAll(">","&gt;").replaceAll('"',"&quot;");
+}
+function lines(v){
+ return String(v||"").split("\n").map(x=>x.trim()).filter(Boolean)
+ .map(x=>'<div class="listLine">'+esc(x)+"</div>").join("");
+}
 
 function setLanguage(lang){data.language=lang;save();render()}
 function setTemplate(name){data.template=name;save();renderPreview()}
@@ -303,8 +375,13 @@ function applyLanguage(){
  document.documentElement.lang=data.language;
  document.documentElement.dir=x.dir;
  document.title=x.title.replace("📄 ","");
+
  $("pageTitle").textContent=x.title;
  $("languageTitle").textContent=x.language;
+ $("translateTitle").textContent=x.translate;
+ $("sourceLabel").textContent=x.source;
+ $("translateHelp").textContent=x.translateHelp;
+ $("translateBtn").textContent=x.translateBtn;
  $("templateTitle").textContent=x.template;
  $("infoTitle").textContent=x.info;
  $("photoLabel").textContent=x.photo;
@@ -336,7 +413,7 @@ function applyLanguage(){
  $("cvExperienceTitle").textContent=x.cvExperience;
 
  document.querySelectorAll(".languageBtn").forEach(btn=>{
-   btn.classList.toggle("active",btn.dataset.lang===data.language);
+  btn.classList.toggle("active",btn.dataset.lang===data.language);
  });
 }
 
@@ -347,27 +424,37 @@ function renderForms(){
 
  $("educationForm").innerHTML=data.educations.map((v,i)=>`
  <div class="item">
- <input placeholder="${esc(x.school)}" value="${esc(v.school)}" oninput="updateEducation(${i},'school',this.value)">
- <input placeholder="${esc(x.degree)}" value="${esc(v.title)}" oninput="updateEducation(${i},'title',this.value)">
- <input placeholder="${esc(x.period)}" value="${esc(v.date)}" oninput="updateEducation(${i},'date',this.value)">
+ <input placeholder="${esc(x.school)}" value="${esc(v.school)}"
+ oninput="updateEducation(${i},'school',this.value)">
+ <input placeholder="${esc(x.degree)}" value="${esc(v.title)}"
+ oninput="updateEducation(${i},'title',this.value)">
+ <input placeholder="${esc(x.period)}" value="${esc(v.date)}"
+ oninput="updateEducation(${i},'date',this.value)">
  <button class="danger small" onclick="removeEducation(${i})">${esc(x.delete)}</button>
  </div>`).join("");
 
  $("experienceForm").innerHTML=data.experiences.map((v,i)=>`
  <div class="item">
- <input placeholder="${esc(x.company)}" value="${esc(v.company)}" oninput="updateExperience(${i},'company',this.value)">
- <input placeholder="${esc(x.position)}" value="${esc(v.title)}" oninput="updateExperience(${i},'title',this.value)">
- <input placeholder="${esc(x.period)}" value="${esc(v.date)}" oninput="updateExperience(${i},'date',this.value)">
- <textarea placeholder="${esc(x.duties)}" oninput="updateExperience(${i},'desc',this.value)">${esc(v.desc)}</textarea>
+ <input placeholder="${esc(x.company)}" value="${esc(v.company)}"
+ oninput="updateExperience(${i},'company',this.value)">
+ <input placeholder="${esc(x.position)}" value="${esc(v.title)}"
+ oninput="updateExperience(${i},'title',this.value)">
+ <input placeholder="${esc(x.period)}" value="${esc(v.date)}"
+ oninput="updateExperience(${i},'date',this.value)">
+ <textarea placeholder="${esc(x.duties)}"
+ oninput="updateExperience(${i},'desc',this.value)">${esc(v.desc)}</textarea>
  <button class="danger small" onclick="removeExperience(${i})">${esc(x.delete)}</button>
  </div>`).join("");
 }
 
 function renderPreview(){
  const x=t();
- $("cv").className=(data.template==="classic"?"":data.template)+(data.language==="ar"?" rtl":"");
+ $("cv").className=
+  (data.template==="classic"?"":data.template)+
+  (data.language==="ar"?" rtl":"");
+
  document.querySelectorAll(".templateBtn").forEach(btn=>{
-   btn.classList.toggle("active",btn.dataset.template===data.template);
+  btn.classList.toggle("active",btn.dataset.template===data.template);
  });
 
  $("previewName").textContent=data.name||x.cvName;
@@ -382,22 +469,28 @@ function renderPreview(){
 
  $("previewEducation").innerHTML=data.educations
  .filter(v=>v.school||v.title).map(v=>`
- <div class="cvItem"><b>${esc(v.school)}</b>
- <div>${esc(v.title)}</div><div>${esc(v.date)}</div></div>`).join("");
+ <div class="cvItem">
+ <b>${esc(v.school)}</b>
+ <div>${esc(v.title)}</div>
+ <div>${esc(v.date)}</div>
+ </div>`).join("");
 
  $("previewExperience").innerHTML=data.experiences
  .filter(v=>v.company||v.title).map(v=>`
- <div class="cvItem"><b>${esc(v.company)}</b>
- <div>${esc(v.title)}</div><div>${esc(v.date)}</div>
- <p>${esc(v.desc)}</p></div>`).join("");
+ <div class="cvItem">
+ <b>${esc(v.company)}</b>
+ <div>${esc(v.title)}</div>
+ <div>${esc(v.date)}</div>
+ <p>${esc(v.desc)}</p>
+ </div>`).join("");
 
  if(data.photo){
-   $("previewPhoto").src=data.photo;
-   $("previewPhoto").style.display="block";
-   $("photoText").style.display="none";
+  $("previewPhoto").src=data.photo;
+  $("previewPhoto").style.display="block";
+  $("photoText").style.display="none";
  }else{
-   $("previewPhoto").style.display="none";
-   $("photoText").style.display="block";
+  $("previewPhoto").style.display="none";
+  $("photoText").style.display="block";
  }
 }
 
@@ -407,25 +500,132 @@ function render(){
  renderPreview();
 }
 
+async function translatePart(text,source,target){
+ const url=
+  "https://api.mymemory.translated.net/get?q="+
+  encodeURIComponent(text)+
+  "&langpair="+source+"|"+target;
+
+ const response=await fetch(url);
+ if(!response.ok)throw new Error("Translation failed");
+
+ const result=await response.json();
+ if(!result.responseData||!result.responseData.translatedText){
+  throw new Error("Translation failed");
+ }
+ return result.responseData.translatedText;
+}
+
+async function translateText(text,source,target){
+ if(!text||!text.trim()||source===target)return text;
+
+ const linesToTranslate=text.split("\n");
+ const translatedLines=[];
+
+ for(const line of linesToTranslate){
+  if(!line.trim()){
+   translatedLines.push("");
+   continue;
+  }
+
+  const chunks=[];
+  let remaining=line;
+
+  while(remaining.length>450){
+   let cut=remaining.lastIndexOf(" ",450);
+   if(cut<200)cut=450;
+   chunks.push(remaining.slice(0,cut));
+   remaining=remaining.slice(cut).trim();
+  }
+  if(remaining)chunks.push(remaining);
+
+  const translatedChunks=[];
+  for(const chunk of chunks){
+   translatedChunks.push(await translatePart(chunk,source,target));
+  }
+  translatedLines.push(translatedChunks.join(" "));
+ }
+
+ return translatedLines.join("\n");
+}
+
+async function translateInformation(){
+ const source=$("sourceLanguage").value;
+ const target=data.language;
+ const button=$("translateBtn");
+ const message=$("translateMessage");
+
+ if(source===target){
+  message.textContent=t().sameLanguage;
+  return;
+ }
+
+ button.disabled=true;
+ button.textContent=t().translating;
+ message.textContent="";
+
+ try{
+  data.job=await translateText(data.job,source,target);
+  data.profile=await translateText(data.profile,source,target);
+  data.address=await translateText(data.address,source,target);
+  data.languages=await translateText(data.languages,source,target);
+  data.computerSkills=await translateText(data.computerSkills,source,target);
+  data.skills=await translateText(data.skills,source,target);
+
+  for(const education of data.educations){
+   education.school=await translateText(education.school,source,target);
+   education.title=await translateText(education.title,source,target);
+  }
+
+  for(const experience of data.experiences){
+   experience.company=await translateText(experience.company,source,target);
+   experience.title=await translateText(experience.title,source,target);
+   experience.desc=await translateText(experience.desc,source,target);
+  }
+
+  save();
+  render();
+  $("sourceLanguage").value=target;
+  message.textContent=t().translated;
+ }catch(error){
+  message.textContent=t().translateError;
+ }
+
+ button.disabled=false;
+ button.textContent=t().translateBtn;
+}
+
 function fillExample(){
- const oldPhoto=data.photo,oldTemplate=data.template,oldLanguage=data.language;
+ const oldPhoto=data.photo;
+ const oldTemplate=data.template;
+ const oldLanguage=data.language;
+
  data={
-  name:"Olivia Wilson",job:"Student",
-  profile:"Business Administration student. I consider myself a responsible and orderly person.",
-  phone:"(123) 456-7890",email:"hello@reallygreatsite.com",
+  name:"Olivia Wilson",
+  job:"Student",
+  profile:"Business Administration student. I consider myself a responsible and orderly person. I am looking forward to my first work experience.",
+  phone:"(123) 456-7890",
+  email:"hello@reallygreatsite.com",
   address:"123 Anywhere St., Any city",
   languages:"English\nSpanish",
   computerSkills:"Word\nExcel\nPowerPoint",
   skills:"Responsible\nOrganized\nTeamwork",
-  photo:oldPhoto,template:oldTemplate,language:oldLanguage,
+  photo:oldPhoto,
+  template:oldTemplate,
+  language:oldLanguage,
   educations:[
    {school:"Milemora University",title:"Business Administration",date:""},
    {school:"Brayershire College",title:"",date:"2017-2021"}
   ],
-  experiences:[{company:"Velveral Foods Inc",title:"Volunteer",date:"",
-   desc:"Participation in collections for low-income schools."}]
+  experiences:[
+   {company:"Velveral Foods Inc",title:"Volunteer",date:"",
+   desc:"Participation in collections for low-income schools."}
+  ]
  };
- save();render();
+
+ save();
+ render();
+ $("sourceLanguage").value="en";
 }
 
 function clearCV(){
@@ -435,12 +635,20 @@ function clearCV(){
 }
 
 ["name","job","profile","phone","email","address","languages","computerSkills","skills"]
-.forEach(f=>{$(f).addEventListener("input",e=>updateField(f,e.target.value))});
+.forEach(f=>{
+ $(f).addEventListener("input",e=>updateField(f,e.target.value));
+});
 
 $("photo").addEventListener("change",e=>{
- const file=e.target.files[0];if(!file)return;
+ const file=e.target.files[0];
+ if(!file)return;
+
  const reader=new FileReader();
- reader.onload=()=>{data.photo=reader.result;save();renderPreview()};
+ reader.onload=()=>{
+  data.photo=reader.result;
+  save();
+  renderPreview();
+ };
  reader.readAsDataURL(file);
 });
 
