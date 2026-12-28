@@ -39,8 +39,10 @@ body{margin:0;background:#f6f7f7;color:#111;padding-bottom:92px}
 .editorTop{display:flex;align-items:center;gap:12px}
 .back{border:0;background:#fff;border-radius:12px;padding:12px 16px;font-size:20px;cursor:pointer}
 #docName{flex:1;padding:14px;border:2px solid #e3eeee;border-radius:12px;font-size:17px}
-.previewBox{background:#222;border-radius:20px;padding:14px;margin:16px 0;text-align:center}
-#preview{max-width:100%;max-height:68vh;border-radius:8px;background:#fff}
+.previewBox{background:#222;border-radius:20px;padding:14px;margin:16px 0;text-align:center;overflow:auto}
+.previewWrap{position:relative;display:inline-block;max-width:100%}
+#preview{max-width:100%;max-height:68vh;border-radius:8px;background:#fff;display:block}
+#textOverlay{position:absolute;transform:translate(-50%,-50%);font-weight:bold;white-space:nowrap;pointer-events:none;text-shadow:0 1px 2px #fff}
 .pages{display:flex;gap:10px;overflow:auto;padding:5px 0 14px}
 .pageThumb{width:72px;height:92px;object-fit:cover;border-radius:9px;border:3px solid transparent;cursor:pointer;background:#fff}
 .pageThumb.active{border-color:#00a99a}
@@ -49,12 +51,19 @@ body{margin:0;background:#f6f7f7;color:#111;padding-bottom:92px}
 .actions button.active{background:#00a99a;color:#fff}
 .wideBtn{width:100%;margin-top:12px;background:#00a99a;color:#fff;font-size:17px}
 .secondary{background:#e8c7b8!important;color:#17333d!important}
+.toolPanel{background:#fff;border-radius:18px;padding:18px;margin-top:14px;box-shadow:0 4px 14px #0000000d}
+.toolPanel h3{margin-top:0}
+.toolPanel input[type=text],.toolPanel select{width:100%;padding:13px;border:2px solid #e3eeee;border-radius:12px;font-size:16px;margin:6px 0 12px;background:#fff}
+.toolPanel input[type=range]{width:100%;margin:8px 0 16px}
+.toolPanel input[type=color]{width:100%;height:52px;border:0;background:#fff;cursor:pointer}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #ocrText{width:100%;min-height:150px;margin-top:14px;padding:15px;border:2px solid #e3eeee;border-radius:14px;font-size:16px;display:none}
 #message{font-weight:bold;line-height:1.7}
 @media(max-width:520px){
  .toolIcon{width:66px;height:66px;font-size:31px}
  .tool p{font-size:14px}
  .actions{grid-template-columns:repeat(2,1fr)}
+ .grid2{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -69,38 +78,19 @@ body{margin:0;background:#f6f7f7;color:#111;padding-bottom:92px}
 </div>
 
 <div class="tools">
-<div class="tool" onclick="startScan()">
-<div class="toolIcon">▣</div><p>Scan</p>
-</div>
-<div class="tool" onclick="startScan()">
-<div class="toolIcon">📕</div><p>Outils PDF</p>
-</div>
-<div class="tool" onclick="importImages()">
-<div class="toolIcon">🖼️</div><p>Importer des images</p>
-</div>
-<div class="tool" onclick="importImages()">
-<div class="toolIcon">📁</div><p>Importer des fichiers</p>
-</div>
-<div class="tool" onclick="startScan('Carte identité')">
-<div class="toolIcon">🪪</div><p>Cartes d'identité</p>
-</div>
-<div class="tool" onclick="startScan('Texte OCR')">
-<div class="toolIcon">𝐓</div><p>Extraire Tx.</p>
-</div>
-<div class="tool" onclick="alert('Solver AI غادي نزيدوه في نسخة أخرى')">
-<div class="toolIcon">✨</div><p>Solver AI</p>
-</div>
-<div class="tool" onclick="window.scrollTo(0,document.body.scrollHeight)">
-<div class="toolIcon">▦</div><p>Tout</p>
-</div>
+<div class="tool" onclick="startScan()"><div class="toolIcon">▣</div><p>Scan</p></div>
+<div class="tool" onclick="startScan()"><div class="toolIcon">📕</div><p>Outils PDF</p></div>
+<div class="tool" onclick="importImages()"><div class="toolIcon">🖼️</div><p>Importer des images</p></div>
+<div class="tool" onclick="importImages()"><div class="toolIcon">📁</div><p>Importer des fichiers</p></div>
+<div class="tool" onclick="startScan('Carte identité')"><div class="toolIcon">🪪</div><p>Cartes d'identité</p></div>
+<div class="tool" onclick="startScan('Texte OCR')"><div class="toolIcon">𝐓</div><p>Extraire Tx.</p></div>
+<div class="tool" onclick="alert('Solver AI غادي نزيدوه في نسخة أخرى')"><div class="toolIcon">✨</div><p>Solver AI</p></div>
+<div class="tool" onclick="window.scrollTo(0,document.body.scrollHeight)"><div class="toolIcon">▦</div><p>Tout</p></div>
 </div>
 </div>
 
 <div class="section">
-<div class="sectionHead">
-<h2>Récents</h2>
-<span>Tout afficher ›</span>
-</div>
+<div class="sectionHead"><h2>Récents</h2><span>Tout afficher ›</span></div>
 <div id="docs"></div>
 </div>
 
@@ -121,7 +111,10 @@ body{margin:0;background:#f6f7f7;color:#111;padding-bottom:92px}
 </div>
 
 <div class="previewBox">
+<div class="previewWrap">
 <img id="preview" alt="">
+<div id="textOverlay"></div>
+</div>
 </div>
 
 <div class="pages" id="pages"></div>
@@ -137,11 +130,69 @@ body{margin:0;background:#f6f7f7;color:#111;padding-bottom:92px}
 <button onclick="extractText()">𝐓 OCR</button>
 </div>
 
+<div class="toolPanel">
+<h3>✂️ قص الصورة</h3>
+<label>من اليسار: <b id="cropLeftValue">0%</b></label>
+<input id="cropLeft" type="range" min="0" max="45" value="0" oninput="previewCrop()">
+<label>من اليمين: <b id="cropRightValue">0%</b></label>
+<input id="cropRight" type="range" min="0" max="45" value="0" oninput="previewCrop()">
+<label>من الفوق: <b id="cropTopValue">0%</b></label>
+<input id="cropTop" type="range" min="0" max="45" value="0" oninput="previewCrop()">
+<label>من التحت: <b id="cropBottomValue">0%</b></label>
+<input id="cropBottom" type="range" min="0" max="45" value="0" oninput="previewCrop()">
+<button class="wideBtn" onclick="applyCrop()">✂️ تطبيق القص</button>
+</div>
+
+<div class="toolPanel">
+<h3>🎨 تعديل الصورة</h3>
+<label>الإضاءة: <b id="brightnessValue">100%</b></label>
+<input id="brightness" type="range" min="50" max="160" value="100" oninput="previewAdjust()">
+<label>التباين: <b id="contrastValue">100%</b></label>
+<input id="contrast" type="range" min="50" max="200" value="100" oninput="previewAdjust()">
+<label>الألوان: <b id="saturationValue">100%</b></label>
+<input id="saturation" type="range" min="0" max="220" value="100" oninput="previewAdjust()">
+<button class="wideBtn" onclick="applyAdjust()">🎨 تطبيق التعديل</button>
+</div>
+
+<div class="toolPanel">
+<h3>✍️ الكتابة فوق الوثيقة</h3>
+<input id="overlayText" type="text" placeholder="كتب النص هنا" oninput="previewText()">
+
+<div class="grid2">
+<div>
+<label>نوع الخط</label>
+<select id="fontFamily" onchange="previewText()">
+<option value="Arial">Arial</option>
+<option value="Georgia">Georgia</option>
+<option value="Times New Roman">Times New Roman</option>
+<option value="Verdana">Verdana</option>
+<option value="Tahoma">Tahoma</option>
+<option value="Courier New">Courier New</option>
+<option value="cursive">Cursive</option>
+</select>
+</div>
+<div>
+<label>لون الكتابة</label>
+<input id="textColor" type="color" value="#ff0000" oninput="previewText()">
+</div>
+</div>
+
+<label>حجم الكتابة: <b id="fontSizeValue">36</b></label>
+<input id="fontSize" type="range" min="16" max="100" value="36" oninput="previewText()">
+<label>بلاصة الكتابة يمين / يسار: <b id="textXValue">50%</b></label>
+<input id="textX" type="range" min="5" max="95" value="50" oninput="previewText()">
+<label>بلاصة الكتابة فوق / تحت: <b id="textYValue">50%</b></label>
+<input id="textY" type="range" min="5" max="95" value="50" oninput="previewText()">
+
+<button class="wideBtn" onclick="applyText()">✍️ تثبيت الكتابة في الصورة</button>
+</div>
+
 <textarea id="ocrText" placeholder="النص المستخرج غادي يبان هنا"></textarea>
 <p id="message"></p>
 
 <button class="wideBtn" onclick="saveDocument()">💾 Enregistrer</button>
 <button class="wideBtn secondary" onclick="downloadPDF()">📕 Télécharger PDF</button>
+<button class="wideBtn" onclick="printDocument()">🖨️ طباعة الوثيقة</button>
 <button class="wideBtn secondary" onclick="sharePDF()">📤 Partager</button>
 </div>
 
@@ -154,7 +205,6 @@ let documents=JSON.parse(localStorage.getItem("scanProDocs")||"[]");
 let currentDoc=null;
 let currentPage=0;
 let currentFilter="magic";
-let addMode=false;
 
 function saveDocs(){
  try{
@@ -181,8 +231,7 @@ function renderDocs(){
  const list=documents.filter(doc=>doc.name.toLowerCase().includes(query));
 
  if(!list.length){
-  $("docs").innerHTML=
-   '<div class="empty">📄<br>ما كاينة حتى وثيقة دابا<br>اضغط على الكاميرا وبدا Scan</div>';
+  $("docs").innerHTML='<div class="empty">📄<br>ما كاينة حتى وثيقة دابا<br>اضغط على الكاميرا وبدا Scan</div>';
   return;
  }
 
@@ -212,26 +261,21 @@ function createDocument(name){
 }
 function startScan(name){
  createDocument(name);
- addMode=false;
  $("cameraInput").click();
 }
 function importImages(){
  createDocument("Document importé");
- addMode=false;
  $("galleryInput").click();
 }
 function addPage(){
- addMode=true;
  $("cameraInput").click();
 }
 async function handleFiles(files){
  if(!files.length)return;
- $("message").textContent="⏳ كنجهز الصور...";
 
  for(const file of files){
   const image=await loadImage(file);
-  const processed=processImage(image,currentFilter,0);
-  currentDoc.pages.push(processed);
+  currentDoc.pages.push(processImage(image,currentFilter,0));
  }
 
  currentPage=currentDoc.pages.length-files.length;
@@ -277,21 +321,20 @@ function processImage(img,filter,rotation){
  ctx.drawImage(img,-width/2,-height/2,width,height);
  return canvas.toDataURL("image/jpeg",.88);
 }
-async function reprocessCurrentPage(){
+async function loadCurrentImage(){
  const img=new Image();
  img.src=currentDoc.pages[currentPage];
  await img.decode();
- currentDoc.pages[currentPage]=processImage(img,currentFilter,0);
+ return img;
+}
+async function setFilter(filter){
+ currentFilter=filter;
+ const img=await loadCurrentImage();
+ currentDoc.pages[currentPage]=processImage(img,filter,0);
  showEditor(false);
 }
-function setFilter(filter){
- currentFilter=filter;
- reprocessCurrentPage();
-}
 async function rotatePage(){
- const img=new Image();
- img.src=currentDoc.pages[currentPage];
- await img.decode();
+ const img=await loadCurrentImage();
  currentDoc.pages[currentPage]=processImage(img,"original",90);
  showEditor(false);
 }
@@ -303,6 +346,17 @@ function deletePage(){
  currentDoc.pages.splice(currentPage,1);
  currentPage=Math.max(0,currentPage-1);
  showEditor(false);
+}
+function resetTools(){
+ ["cropLeft","cropRight","cropTop","cropBottom"].forEach(id=>$(id).value=0);
+ $("brightness").value=100;
+ $("contrast").value=100;
+ $("saturation").value=100;
+ $("preview").style.clipPath="";
+ $("preview").style.filter="";
+ previewCrop();
+ previewAdjust();
+ previewText();
 }
 function showEditor(resetName=true){
  $("home").style.display="none";
@@ -317,6 +371,8 @@ function showEditor(resetName=true){
  document.querySelectorAll("[data-filter]").forEach(btn=>{
   btn.classList.toggle("active",btn.dataset.filter===currentFilter);
  });
+
+ resetTools();
  window.scrollTo(0,0);
 }
 function selectPage(index){
@@ -341,10 +397,112 @@ function saveDocument(){
  if(index>=0)documents[index]=JSON.parse(JSON.stringify(currentDoc));
  else documents.unshift(JSON.parse(JSON.stringify(currentDoc)));
 
- if(saveDocs()){
-  $("message").textContent="✅ تسجلت الوثيقة في Récents";
- }
+ if(saveDocs())$("message").textContent="✅ تسجلت الوثيقة في Récents";
 }
+
+function previewCrop(){
+ const left=+$("cropLeft").value;
+ const right=+$("cropRight").value;
+ const top=+$("cropTop").value;
+ const bottom=+$("cropBottom").value;
+
+ $("cropLeftValue").textContent=left+"%";
+ $("cropRightValue").textContent=right+"%";
+ $("cropTopValue").textContent=top+"%";
+ $("cropBottomValue").textContent=bottom+"%";
+ $("preview").style.clipPath=`inset(${top}% ${right}% ${bottom}% ${left}%)`;
+}
+async function applyCrop(){
+ const img=await loadCurrentImage();
+ const left=img.naturalWidth*+$("cropLeft").value/100;
+ const right=img.naturalWidth*+$("cropRight").value/100;
+ const top=img.naturalHeight*+$("cropTop").value/100;
+ const bottom=img.naturalHeight*+$("cropBottom").value/100;
+ const width=img.naturalWidth-left-right;
+ const height=img.naturalHeight-top-bottom;
+
+ if(width<50||height<50){
+  alert("قصيتي بزاف من الصورة");
+  return;
+ }
+
+ const canvas=document.createElement("canvas");
+ canvas.width=width;
+ canvas.height=height;
+ canvas.getContext("2d").drawImage(img,left,top,width,height,0,0,width,height);
+ currentDoc.pages[currentPage]=canvas.toDataURL("image/jpeg",.92);
+ showEditor(false);
+ $("message").textContent="✅ تقصات الصورة";
+}
+
+function adjustFilter(){
+ return `brightness(${$("brightness").value}%) contrast(${$("contrast").value}%) saturate(${$("saturation").value}%)`;
+}
+function previewAdjust(){
+ $("brightnessValue").textContent=$("brightness").value+"%";
+ $("contrastValue").textContent=$("contrast").value+"%";
+ $("saturationValue").textContent=$("saturation").value+"%";
+ $("preview").style.filter=adjustFilter();
+}
+async function applyAdjust(){
+ const img=await loadCurrentImage();
+ const canvas=document.createElement("canvas");
+ canvas.width=img.naturalWidth;
+ canvas.height=img.naturalHeight;
+ const ctx=canvas.getContext("2d");
+ ctx.filter=adjustFilter();
+ ctx.drawImage(img,0,0);
+ currentDoc.pages[currentPage]=canvas.toDataURL("image/jpeg",.92);
+ showEditor(false);
+ $("message").textContent="✅ تطبق تعديل الصورة";
+}
+
+function previewText(){
+ const overlay=$("textOverlay");
+ overlay.textContent=$("overlayText").value;
+ overlay.style.fontFamily=$("fontFamily").value;
+ overlay.style.color=$("textColor").value;
+ overlay.style.fontSize=$("fontSize").value+"px";
+ overlay.style.left=$("textX").value+"%";
+ overlay.style.top=$("textY").value+"%";
+ $("fontSizeValue").textContent=$("fontSize").value;
+ $("textXValue").textContent=$("textX").value+"%";
+ $("textYValue").textContent=$("textY").value+"%";
+}
+async function applyText(){
+ const text=$("overlayText").value.trim();
+ if(!text){
+  alert("كتب النص أولا");
+  return;
+ }
+
+ const img=await loadCurrentImage();
+ const canvas=document.createElement("canvas");
+ canvas.width=img.naturalWidth;
+ canvas.height=img.naturalHeight;
+ const ctx=canvas.getContext("2d");
+ ctx.drawImage(img,0,0);
+
+ const previewWidth=$("preview").clientWidth||img.naturalWidth;
+ const scale=img.naturalWidth/previewWidth;
+ const size=+$("fontSize").value*scale;
+
+ ctx.font=`bold ${size}px ${$("fontFamily").value}`;
+ ctx.fillStyle=$("textColor").value;
+ ctx.textAlign="center";
+ ctx.textBaseline="middle";
+ ctx.fillText(
+  text,
+  img.naturalWidth*+$("textX").value/100,
+  img.naturalHeight*+$("textY").value/100
+ );
+
+ currentDoc.pages[currentPage]=canvas.toDataURL("image/jpeg",.92);
+ $("overlayText").value="";
+ showEditor(false);
+ $("message").textContent="✅ تزادت الكتابة في الصورة";
+}
+
 async function makePDFBlob(){
  const {jsPDF}=window.jspdf;
  const pdf=new jsPDF({unit:"mm",format:"a4",orientation:"portrait"});
@@ -355,17 +513,18 @@ async function makePDFBlob(){
   img.src=currentDoc.pages[i];
   await img.decode();
 
-  const pageWidth=210,pageHeight=297,margin=8;
+  const margin=8;
   const ratio=Math.min(
-   (pageWidth-margin*2)/img.naturalWidth,
-   (pageHeight-margin*2)/img.naturalHeight
+   (210-margin*2)/img.naturalWidth,
+   (297-margin*2)/img.naturalHeight
   );
   const width=img.naturalWidth*ratio;
   const height=img.naturalHeight*ratio;
-  const x=(pageWidth-width)/2;
-  const y=(pageHeight-height)/2;
 
-  pdf.addImage(currentDoc.pages[i],"JPEG",x,y,width,height);
+  pdf.addImage(
+   currentDoc.pages[i],"JPEG",
+   (210-width)/2,(297-height)/2,width,height
+  );
  }
  return pdf.output("blob");
 }
@@ -390,6 +549,35 @@ async function sharePDF(){
  }else{
   downloadPDF();
  }
+}
+function printDocument(){
+ const printWindow=window.open("","_blank");
+ if(!printWindow){
+  alert("المتصفح منع نافذة الطباعة");
+  return;
+ }
+
+ const pages=currentDoc.pages.map(page=>
+  `<div class="page"><img src="${page}"></div>`
+ ).join("");
+
+ printWindow.document.write(`
+ <!DOCTYPE html>
+ <html>
+ <head>
+ <title>${esc($("docName").value||"Document")}</title>
+ <style>
+ body{margin:0}
+ .page{height:100vh;display:flex;align-items:center;justify-content:center;page-break-after:always}
+ img{max-width:100%;max-height:100%;object-fit:contain}
+ @page{size:A4;margin:8mm}
+ </style>
+ </head>
+ <body>${pages}
+ <script>window.onload=function(){window.print()};<\/script>
+ </body>
+ </html>`);
+ printWindow.document.close();
 }
 async function extractText(){
  $("ocrText").style.display="block";
