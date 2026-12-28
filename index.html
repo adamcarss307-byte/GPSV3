@@ -3,131 +3,221 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>صانع CV</title>
+<title>صانع CV احترافي</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#eef6f7;color:#12333f;padding:15px}
-.box{max-width:1200px;margin:auto}
-h1{text-align:center;color:#073b4c}
-.layout{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
-.card{background:#fff;border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 8px 25px #0001}
-input,textarea,select{width:100%;padding:13px;margin:6px 0 12px;border:2px solid #dcebee;border-radius:12px;font-size:16px;background:#fff}
-textarea{min-height:90px;resize:vertical}
-button{width:100%;padding:14px;border:0;border-radius:12px;background:#0e7c86;color:#fff;font-size:16px;font-weight:bold;cursor:pointer;margin-top:8px}
-.secondary{background:#f4b942;color:#073b4c}
-.danger{background:#ffe5e5;color:#d93b3b}
+body{margin:0;background:#eef2f3;color:#17333d;padding:15px}
+.box{max-width:1250px;margin:auto}
+h1{text-align:center;color:#17333d}
+.layout{display:grid;grid-template-columns:420px 1fr;gap:20px;align-items:start}
+.card{background:#fff;border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 8px 25px #0001}
+input,textarea{width:100%;padding:13px;margin:6px 0 12px;border:2px solid #dcebee;border-radius:12px;font-size:16px}
+textarea{min-height:85px;resize:vertical}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:#5f9296;color:#fff;font-size:16px;font-weight:bold;cursor:pointer;margin-top:8px}
+.secondary{background:#e8c7b8;color:#17333d}
+.danger{background:#ffe5e5;color:#c62828}
 .small{width:auto;padding:8px 13px;font-size:14px}
-.item{border:2px solid #edf3f4;border-radius:16px;padding:14px;margin:12px 0}
-.colors{display:flex;gap:10px;margin:10px 0}
-.color{width:42px;height:42px;border-radius:50%;cursor:pointer;border:3px solid #fff;box-shadow:0 2px 8px #0003}
-#cv{background:#fff;min-height:1000px;padding:42px;box-shadow:0 10px 35px #0002;line-height:1.7}
-.cvHeader{border-bottom:5px solid var(--main);padding-bottom:18px;margin-bottom:22px}
-.cvName{font-size:38px;font-weight:bold;color:var(--main);line-height:1.2}
-.cvJob{font-size:21px;color:#567;margin-top:4px}
-.cvContact{margin-top:12px;color:#345;font-size:15px}
-.cvSection{margin-top:24px}
-.cvSection h2{color:var(--main);font-size:21px;border-bottom:2px solid #e4eeee;padding-bottom:6px;margin-bottom:12px}
-.cvItem{margin-bottom:16px}
-.cvItem b{font-size:17px}
-.cvDate{color:#678;font-size:14px}
-.tags{display:flex;flex-wrap:wrap;gap:8px}
-.tag{background:#eef6f7;border:1px solid #dcebee;padding:6px 12px;border-radius:30px}
-@media(max-width:900px){.layout{grid-template-columns:1fr}#cv{padding:25px;min-height:auto}}
+.item{border:2px solid #edf3f4;border-radius:15px;padding:14px;margin:12px 0}
+.colors{display:flex;gap:9px;flex-wrap:wrap}
+.swatch{width:42px;height:42px;border-radius:50%;cursor:pointer;border:3px solid #fff;box-shadow:0 2px 8px #0003}
+
+/* CV */
+.cvWrap{overflow:auto;padding:5px}
+#cv{
+  --side:#6f9ea3;
+  --head:#e8c7b8;
+  width:794px;
+  min-height:1123px;
+  margin:auto;
+  background:#fff;
+  display:grid;
+  grid-template-columns:285px 1fr;
+  grid-template-rows:245px 1fr;
+  box-shadow:0 12px 40px #0003;
+  direction:ltr;
+  text-align:left;
+  overflow:hidden;
+}
+.photoBox{
+  background:var(--side);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:28px;
+}
+.photoCircle{
+  width:190px;height:190px;border-radius:50%;
+  border:5px solid #fff;overflow:hidden;background:#dcebee;
+  display:flex;align-items:center;justify-content:center;
+  color:#5f7d82;font-weight:bold;text-align:center;
+}
+.photoCircle img{width:100%;height:100%;object-fit:cover;display:none}
+.nameBox{
+  background:var(--head);
+  padding:58px 42px;
+  display:flex;flex-direction:column;justify-content:center;
+}
+.cvName{
+  font-size:43px;line-height:1.08;font-weight:800;
+  letter-spacing:1px;text-transform:uppercase;color:#111;
+  overflow-wrap:anywhere;
+}
+.cvJob{font-size:20px;font-style:italic;margin-top:12px;color:#333}
+.sidebar{
+  background:var(--side);color:#fff;
+  padding:38px 34px;line-height:1.65;
+}
+.main{padding:38px 42px;line-height:1.6;color:#222}
+.sideSection{margin-bottom:42px}
+.sideSection h2,.mainSection h2{
+  font-size:19px;letter-spacing:1px;text-transform:uppercase;
+  margin:0 0 18px;
+}
+.mainSection{margin-bottom:38px}
+.mainSection h2{display:flex;align-items:center;gap:12px;color:#111}
+.mainSection h2:before{
+  content:"➤";color:var(--side);font-size:22px;
+}
+.cvItem{margin-bottom:22px}
+.cvItem b{display:block;text-transform:uppercase;font-size:16px}
+.cvItem .sub{font-size:16px}
+.cvItem .date{font-size:15px;color:#444}
+.contactLine{margin:12px 0;overflow-wrap:anywhere}
+.listLine{margin:7px 0}
+@media(max-width:1000px){
+  .layout{grid-template-columns:1fr}
+  #cv{transform-origin:top right}
+}
 @media print{
   body{background:#fff;padding:0}
   body *{visibility:hidden}
   #cv,#cv *{visibility:visible}
-  #cv{position:absolute;top:0;right:0;left:0;box-shadow:none;min-height:auto}
+  #cv{
+    position:absolute;top:0;left:0;
+    width:210mm;height:297mm;min-height:297mm;
+    box-shadow:none;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+  @page{size:A4;margin:0}
 }
 </style>
 </head>
 <body>
 
 <div class="box">
-<h1>📄 صانع CV</h1>
+<h1>📄 صانع CV احترافي</h1>
 
 <div class="layout">
 <div>
 <div class="card">
-<h2>👤 المعلومات الشخصية</h2>
+<h2>👤 المعلومات</h2>
+<label>الصورة الشخصية</label>
+<input id="photo" type="file" accept="image/*">
 <input id="name" placeholder="الاسم الكامل">
-<input id="job" placeholder="المهنة، مثال: بائع / تقني / سائق">
+<input id="job" placeholder="المهنة أو التخصص">
+<textarea id="profile" placeholder="نبذة قصيرة عليك"></textarea>
 <input id="phone" placeholder="رقم الهاتف">
-<input id="email" type="email" placeholder="البريد الإلكتروني">
-<input id="city" placeholder="المدينة">
-<textarea id="summary" placeholder="نبذة قصيرة عليك وشنو كتعرف تدير"></textarea>
-
-<h3>لون CV</h3>
-<div class="colors">
-<div class="color" style="background:#0e7c86" onclick="setColor('#0e7c86')"></div>
-<div class="color" style="background:#073b4c" onclick="setColor('#073b4c')"></div>
-<div class="color" style="background:#159947" onclick="setColor('#159947')"></div>
-<div class="color" style="background:#7c3aed" onclick="setColor('#7c3aed')"></div>
-<div class="color" style="background:#d93b3b" onclick="setColor('#d93b3b')"></div>
-<div class="color" style="background:#111827" onclick="setColor('#111827')"></div>
-</div>
+<input id="email" placeholder="البريد الإلكتروني">
+<input id="address" placeholder="المدينة والعنوان">
 </div>
 
 <div class="card">
-<h2>💼 الخبرة المهنية</h2>
-<div id="experienceForm"></div>
-<button onclick="addExperience()">➕ زيد خبرة</button>
-</div>
-
-<div class="card">
-<h2>🎓 الدراسة والتكوين</h2>
+<h2>🎓 الدراسة</h2>
 <div id="educationForm"></div>
 <button onclick="addEducation()">➕ زيد دراسة</button>
 </div>
 
 <div class="card">
+<h2>💼 الخبرة</h2>
+<div id="experienceForm"></div>
+<button onclick="addExperience()">➕ زيد خبرة</button>
+</div>
+
+<div class="card">
 <h2>⭐ المهارات واللغات</h2>
-<label>المهارات، فرق بيناتهم بفاصلة</label>
-<textarea id="skills" placeholder="مثال: البيع، خدمة الزبناء، Excel، قيادة السيارة"></textarea>
-<label>اللغات، فرق بيناتهم بفاصلة</label>
-<textarea id="languages" placeholder="مثال: العربية، الفرنسية، الإنجليزية"></textarea>
+<label>اللغات، كل لغة في سطر</label>
+<textarea id="languages" placeholder="العربية: اللغة الأم&#10;الفرنسية: مستوى جيد"></textarea>
+<label>مهارات الحاسوب، كل مهارة في سطر</label>
+<textarea id="computerSkills" placeholder="Word&#10;Excel&#10;PowerPoint"></textarea>
+<label>مهارات أخرى، كل مهارة في سطر</label>
+<textarea id="skills" placeholder="خدمة الزبناء&#10;العمل الجماعي"></textarea>
+</div>
+
+<div class="card">
+<h2>🎨 الألوان</h2>
+<p>لون الجنب</p>
+<div class="colors">
+<div class="swatch" style="background:#6f9ea3" onclick="setTheme('#6f9ea3','#e8c7b8')"></div>
+<div class="swatch" style="background:#173f5f" onclick="setTheme('#173f5f','#d9e6f2')"></div>
+<div class="swatch" style="background:#2e7d5b" onclick="setTheme('#2e7d5b','#dcefe4')"></div>
+<div class="swatch" style="background:#5b4b8a" onclick="setTheme('#5b4b8a','#e4def5')"></div>
+<div class="swatch" style="background:#222" onclick="setTheme('#222','#e5e5e5')"></div>
+<div class="swatch" style="background:#a44a4a" onclick="setTheme('#a44a4a','#f3dddd')"></div>
+</div>
 </div>
 
 <div class="card">
 <button onclick="window.print()">🖨️ تحميل CV PDF</button>
-<button class="secondary" onclick="fillExample()">عمر مثال جاهز</button>
+<button class="secondary" onclick="fillExample()">عمر مثال بحال الصورة</button>
 <button class="danger" onclick="clearCV()">مسح كلشي</button>
-<p>المعلومات كتخزن في هاتفك، وملي ترجع غادي تلقاها.</p>
 </div>
 </div>
 
-<div>
-<div id="cv" style="--main:#0e7c86">
-<div class="cvHeader">
-<div class="cvName" id="previewName">الاسم الكامل</div>
-<div class="cvJob" id="previewJob">المهنة</div>
-<div class="cvContact" id="previewContact"></div>
+<div class="cvWrap">
+<div id="cv">
+<div class="photoBox">
+<div class="photoCircle">
+<span id="photoText">PHOTO</span>
+<img id="previewPhoto" alt="">
+</div>
 </div>
 
-<div class="cvSection">
-<h2>نبذة مهنية</h2>
-<p id="previewSummary">كتب نبذة قصيرة عليك.</p>
+<div class="nameBox">
+<div class="cvName" id="previewName">YOUR NAME</div>
+<div class="cvJob" id="previewJob">Your profession</div>
 </div>
 
-<div class="cvSection">
-<h2>الخبرة المهنية</h2>
-<div id="previewExperience"></div>
+<aside class="sidebar">
+<div class="sideSection">
+<h2>Profile</h2>
+<p id="previewProfile">Write a short profile about yourself.</p>
 </div>
 
-<div class="cvSection">
-<h2>الدراسة والتكوين</h2>
+<div class="sideSection">
+<h2>Contact Me</h2>
+<div class="contactLine" id="previewPhone"></div>
+<div class="contactLine" id="previewEmail"></div>
+<div class="contactLine" id="previewAddress"></div>
+</div>
+
+<div class="sideSection">
+<h2>Skills</h2>
+<div id="previewSkills"></div>
+</div>
+</aside>
+
+<main class="main">
+<div class="mainSection">
+<h2>Education</h2>
 <div id="previewEducation"></div>
 </div>
 
-<div class="cvSection">
-<h2>المهارات</h2>
-<div class="tags" id="previewSkills"></div>
+<div class="mainSection">
+<h2>Language</h2>
+<div id="previewLanguages"></div>
 </div>
 
-<div class="cvSection">
-<h2>اللغات</h2>
-<div class="tags" id="previewLanguages"></div>
+<div class="mainSection">
+<h2>Computer Skills</h2>
+<div id="previewComputerSkills"></div>
 </div>
+
+<div class="mainSection">
+<h2>Work Experience</h2>
+<div id="previewExperience"></div>
+</div>
+</main>
 </div>
 </div>
 </div>
@@ -135,121 +225,125 @@ button{width:100%;padding:14px;border:0;border-radius:12px;background:#0e7c86;co
 
 <script>
 const $=id=>document.getElementById(id);
-let cvData=JSON.parse(localStorage.getItem("cvMakerData")||"null")||{
-  name:"",job:"",phone:"",email:"",city:"",summary:"",
-  skills:"",languages:"",color:"#0e7c86",
-  experiences:[{title:"",company:"",date:"",desc:""}],
-  educations:[{title:"",school:"",date:""}]
+
+let data=JSON.parse(localStorage.getItem("proCvData")||"null")||{
+  name:"",job:"",profile:"",phone:"",email:"",address:"",
+  languages:"",computerSkills:"",skills:"",
+  side:"#6f9ea3",head:"#e8c7b8",photo:"",
+  educations:[{title:"",school:"",date:""}],
+  experiences:[{title:"",company:"",date:"",desc:""}]
 };
 
 function save(){
-  localStorage.setItem("cvMakerData",JSON.stringify(cvData));
+  try{localStorage.setItem("proCvData",JSON.stringify(data));}catch(e){}
 }
-function escapeHTML(text){
+function esc(text){
   return String(text||"")
     .replaceAll("&","&amp;").replaceAll("<","&lt;")
     .replaceAll(">","&gt;").replaceAll('"',"&quot;");
 }
-function setColor(color){
-  cvData.color=color;
-  save();render();
+function lines(text){
+  return String(text||"").split("\n").map(x=>x.trim()).filter(Boolean)
+    .map(x=>'<div class="listLine">'+esc(x)+"</div>").join("");
 }
-function addExperience(){
-  cvData.experiences.push({title:"",company:"",date:"",desc:""});
-  save();render();
-}
-function removeExperience(index){
-  cvData.experiences.splice(index,1);
-  save();render();
-}
-function addEducation(){
-  cvData.educations.push({title:"",school:"",date:""});
-  save();render();
-}
-function removeEducation(index){
-  cvData.educations.splice(index,1);
-  save();render();
+function setTheme(side,head){
+  data.side=side;data.head=head;save();renderPreview();
 }
 function updateField(field,value){
-  cvData[field]=value;
-  save();renderPreview();
+  data[field]=value;save();renderPreview();
 }
-function updateExperience(index,field,value){
-  cvData.experiences[index][field]=value;
-  save();renderPreview();
+function addEducation(){
+  data.educations.push({title:"",school:"",date:""});
+  save();render();
 }
-function updateEducation(index,field,value){
-  cvData.educations[index][field]=value;
-  save();renderPreview();
+function removeEducation(i){
+  data.educations.splice(i,1);save();render();
 }
-function tagsHTML(text){
-  return text.split(",").map(x=>x.trim()).filter(Boolean)
-    .map(x=>'<span class="tag">'+escapeHTML(x)+"</span>").join("");
+function updateEducation(i,field,value){
+  data.educations[i][field]=value;save();renderPreview();
+}
+function addExperience(){
+  data.experiences.push({title:"",company:"",date:"",desc:""});
+  save();render();
+}
+function removeExperience(i){
+  data.experiences.splice(i,1);save();render();
+}
+function updateExperience(i,field,value){
+  data.experiences[i][field]=value;save();renderPreview();
 }
 
 function renderForms(){
-  ["name","job","phone","email","city","summary","skills","languages"]
-    .forEach(field=>{ $(field).value=cvData[field]||""; });
+  ["name","job","profile","phone","email","address",
+   "languages","computerSkills","skills"]
+   .forEach(f=>{$(f).value=data[f]||"";});
 
-  $("experienceForm").innerHTML=cvData.experiences.map((x,i)=>`
+  $("educationForm").innerHTML=data.educations.map((x,i)=>`
     <div class="item">
-      <input placeholder="المنصب، مثال: بائع"
-        value="${escapeHTML(x.title)}"
-        oninput="updateExperience(${i},'title',this.value)">
-      <input placeholder="الشركة أو المحل"
-        value="${escapeHTML(x.company)}"
-        oninput="updateExperience(${i},'company',this.value)">
-      <input placeholder="المدة، مثال: 2022 - 2025"
-        value="${escapeHTML(x.date)}"
-        oninput="updateExperience(${i},'date',this.value)">
-      <textarea placeholder="شنو كنتي كتدير في هاد الخدمة؟"
-        oninput="updateExperience(${i},'desc',this.value)">${escapeHTML(x.desc)}</textarea>
-      <button class="danger small" onclick="removeExperience(${i})">حذف الخبرة</button>
+      <input placeholder="الجامعة أو المعهد" value="${esc(x.school)}"
+        oninput="updateEducation(${i},'school',this.value)">
+      <input placeholder="التخصص أو الشهادة" value="${esc(x.title)}"
+        oninput="updateEducation(${i},'title',this.value)">
+      <input placeholder="المدة، مثال: 2017 - 2021" value="${esc(x.date)}"
+        oninput="updateEducation(${i},'date',this.value)">
+      <button class="danger small" onclick="removeEducation(${i})">حذف</button>
     </div>`).join("");
 
-  $("educationForm").innerHTML=cvData.educations.map((x,i)=>`
+  $("experienceForm").innerHTML=data.experiences.map((x,i)=>`
     <div class="item">
-      <input placeholder="الشهادة أو التكوين"
-        value="${escapeHTML(x.title)}"
-        oninput="updateEducation(${i},'title',this.value)">
-      <input placeholder="المدرسة أو المعهد"
-        value="${escapeHTML(x.school)}"
-        oninput="updateEducation(${i},'school',this.value)">
-      <input placeholder="السنة، مثال: 2021"
-        value="${escapeHTML(x.date)}"
-        oninput="updateEducation(${i},'date',this.value)">
-      <button class="danger small" onclick="removeEducation(${i})">حذف الدراسة</button>
+      <input placeholder="الشركة أو الجمعية" value="${esc(x.company)}"
+        oninput="updateExperience(${i},'company',this.value)">
+      <input placeholder="المنصب" value="${esc(x.title)}"
+        oninput="updateExperience(${i},'title',this.value)">
+      <input placeholder="المدة" value="${esc(x.date)}"
+        oninput="updateExperience(${i},'date',this.value)">
+      <textarea placeholder="شنو كنتي كتدير؟"
+        oninput="updateExperience(${i},'desc',this.value)">${esc(x.desc)}</textarea>
+      <button class="danger small" onclick="removeExperience(${i})">حذف</button>
     </div>`).join("");
 }
 
 function renderPreview(){
-  $("cv").style.setProperty("--main",cvData.color||"#0e7c86");
-  $("previewName").textContent=cvData.name||"الاسم الكامل";
-  $("previewJob").textContent=cvData.job||"المهنة";
-  $("previewContact").textContent=
-    [cvData.phone,cvData.email,cvData.city].filter(Boolean).join("  |  ");
-  $("previewSummary").textContent=
-    cvData.summary||"كتب نبذة قصيرة عليك.";
+  const cv=$("cv");
+  cv.style.setProperty("--side",data.side);
+  cv.style.setProperty("--head",data.head);
 
-  $("previewExperience").innerHTML=
-    cvData.experiences.filter(x=>x.title||x.company).map(x=>`
-      <div class="cvItem">
-        <b>${escapeHTML(x.title)}</b>
-        ${x.company?" - "+escapeHTML(x.company):""}
-        <div class="cvDate">${escapeHTML(x.date)}</div>
-        <p>${escapeHTML(x.desc)}</p>
-      </div>`).join("")||"<p>زيد الخبرة المهنية ديالك.</p>";
+  $("previewName").textContent=data.name||"YOUR NAME";
+  $("previewJob").textContent=data.job||"Your profession";
+  $("previewProfile").textContent=
+    data.profile||"Write a short profile about yourself.";
+  $("previewPhone").textContent=data.phone?"☎ "+data.phone:"";
+  $("previewEmail").textContent=data.email?"✉ "+data.email:"";
+  $("previewAddress").textContent=data.address?"⌂ "+data.address:"";
+  $("previewSkills").innerHTML=lines(data.skills);
+  $("previewLanguages").innerHTML=lines(data.languages);
+  $("previewComputerSkills").innerHTML=lines(data.computerSkills);
 
   $("previewEducation").innerHTML=
-    cvData.educations.filter(x=>x.title||x.school).map(x=>`
+    data.educations.filter(x=>x.school||x.title).map(x=>`
       <div class="cvItem">
-        <b>${escapeHTML(x.title)}</b>
-        ${x.school?" - "+escapeHTML(x.school):""}
-        <div class="cvDate">${escapeHTML(x.date)}</div>
-      </div>`).join("")||"<p>زيد الدراسة أو التكوين.</p>";
+        <b>${esc(x.school)}</b>
+        <div class="sub">${esc(x.title)}</div>
+        <div class="date">${esc(x.date)}</div>
+      </div>`).join("");
 
-  $("previewSkills").innerHTML=tagsHTML(cvData.skills);
-  $("previewLanguages").innerHTML=tagsHTML(cvData.languages);
+  $("previewExperience").innerHTML=
+    data.experiences.filter(x=>x.company||x.title).map(x=>`
+      <div class="cvItem">
+        <b>${esc(x.company)}</b>
+        <div class="sub">${esc(x.title)}</div>
+        <div class="date">${esc(x.date)}</div>
+        <p>${esc(x.desc)}</p>
+      </div>`).join("");
+
+  if(data.photo){
+    $("previewPhoto").src=data.photo;
+    $("previewPhoto").style.display="block";
+    $("photoText").style.display="none";
+  }else{
+    $("previewPhoto").style.display="none";
+    $("photoText").style.display="block";
+  }
 }
 
 function render(){
@@ -258,41 +352,53 @@ function render(){
 }
 
 function fillExample(){
-  cvData={
-    name:"يوسف العلوي",
-    job:"بائع وخدمة الزبناء",
-    phone:"06 00 00 00 00",
-    email:"youssef@email.com",
-    city:"الدار البيضاء",
-    summary:"عندي خبرة في البيع وخدمة الزبناء وتنظيم السلعة، وكنعرف نتعامل مع الناس ونحقق أهداف البيع.",
-    skills:"البيع, خدمة الزبناء, تنظيم المخزون, Excel, العمل الجماعي",
-    languages:"العربية, الفرنسية",
-    color:"#0e7c86",
+  data={
+    name:"Olivia Wilson",
+    job:"Student",
+    profile:"Business Administration student. I consider myself a responsible and orderly person. I am looking forward to my first work experience.",
+    phone:"(123) 456-7890",
+    email:"hello@reallygreatsite.com",
+    address:"123 Anywhere St., Any city, State, Country 12345",
+    languages:"Native English.\nAdvanced Spanish.",
+    computerSkills:"Text processor.\nSpreadsheet.\nSlide presentation.",
+    skills:"Responsible\nOrganized\nTeamwork",
+    side:"#6f9ea3",head:"#e8c7b8",photo:data.photo||"",
+    educations:[
+      {school:"Milemora University",title:"Business Administration career, in progress.",date:""},
+      {school:"Brayershire College",title:"",date:"2017-2021"}
+    ],
     experiences:[{
-      title:"بائع",
-      company:"محل تجاري",
-      date:"2022 - 2025",
-      desc:"استقبال الزبناء، شرح المنتجات، ترتيب السلعة، وتتبع المبيعات اليومية."
-    }],
-    educations:[{
-      title:"بكالوريا",
-      school:"ثانوية",
-      date:"2021"
+      company:"Velveral Foods Inc",
+      title:"Volunteer Experience",
+      date:"",
+      desc:"Participation in collections to distribute in low-income schools."
     }]
   };
   save();render();
 }
 
 function clearCV(){
-  if(!confirm("غادي تمسح معلومات CV كاملة. متأكد؟"))return;
-  localStorage.removeItem("cvMakerData");
+  if(!confirm("غادي تمسح CV كامل. متأكد؟"))return;
+  localStorage.removeItem("proCvData");
   location.reload();
 }
 
-["name","job","phone","email","city","summary","skills","languages"]
-  .forEach(field=>{
-    $(field).addEventListener("input",e=>updateField(field,e.target.value));
-  });
+["name","job","profile","phone","email","address",
+ "languages","computerSkills","skills"]
+ .forEach(f=>{
+   $(f).addEventListener("input",e=>updateField(f,e.target.value));
+ });
+
+$("photo").addEventListener("change",e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    data.photo=reader.result;
+    save();renderPreview();
+  };
+  reader.readAsDataURL(file);
+});
 
 render();
 </script>
