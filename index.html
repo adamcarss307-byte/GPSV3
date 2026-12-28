@@ -3,405 +3,298 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>طريقي GPS</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<title>صانع CV</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#eef6f7;color:#12333f}
-.box{max-width:900px;margin:auto;padding:15px}
+body{margin:0;background:#eef6f7;color:#12333f;padding:15px}
+.box{max-width:1200px;margin:auto}
 h1{text-align:center;color:#073b4c}
-.card{background:#fff;border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 8px 25px #0001;text-align:center}
-#map{height:430px;border-radius:20px;z-index:1;background:#dcebee}
-.speed{font-size:76px;font-weight:bold;color:#0e7c86;line-height:1}
-.unit{font-size:20px;color:#567}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.stat{background:#eef9fa;border-radius:16px;padding:16px}
-.stat b{font-size:24px;display:block;color:#073b4c;margin-top:5px}
-label{display:block;text-align:right;font-weight:bold;margin-top:15px}
-select,button{width:100%;padding:15px;border-radius:13px;font-size:17px;margin-top:8px}
-select{border:2px solid #dcebee;background:#fff}
-button{border:0;background:#0e7c86;color:#fff;font-weight:bold;cursor:pointer}
-.tip{background:#fff7df;border-radius:16px;padding:16px;line-height:1.9;margin-top:14px}
-.instruction{background:#073b4c;color:#fff;font-size:20px;font-weight:bold}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.card{background:#fff;border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 8px 25px #0001}
+input,textarea,select{width:100%;padding:13px;margin:6px 0 12px;border:2px solid #dcebee;border-radius:12px;font-size:16px;background:#fff}
+textarea{min-height:90px;resize:vertical}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:#0e7c86;color:#fff;font-size:16px;font-weight:bold;cursor:pointer;margin-top:8px}
+.secondary{background:#f4b942;color:#073b4c}
+.danger{background:#ffe5e5;color:#d93b3b}
+.small{width:auto;padding:8px 13px;font-size:14px}
+.item{border:2px solid #edf3f4;border-radius:16px;padding:14px;margin:12px 0}
+.colors{display:flex;gap:10px;margin:10px 0}
+.color{width:42px;height:42px;border-radius:50%;cursor:pointer;border:3px solid #fff;box-shadow:0 2px 8px #0003}
+#cv{background:#fff;min-height:1000px;padding:42px;box-shadow:0 10px 35px #0002;line-height:1.7}
+.cvHeader{border-bottom:5px solid var(--main);padding-bottom:18px;margin-bottom:22px}
+.cvName{font-size:38px;font-weight:bold;color:var(--main);line-height:1.2}
+.cvJob{font-size:21px;color:#567;margin-top:4px}
+.cvContact{margin-top:12px;color:#345;font-size:15px}
+.cvSection{margin-top:24px}
+.cvSection h2{color:var(--main);font-size:21px;border-bottom:2px solid #e4eeee;padding-bottom:6px;margin-bottom:12px}
+.cvItem{margin-bottom:16px}
+.cvItem b{font-size:17px}
+.cvDate{color:#678;font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{background:#eef6f7;border:1px solid #dcebee;padding:6px 12px;border-radius:30px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}#cv{padding:25px;min-height:auto}}
+@media print{
+  body{background:#fff;padding:0}
+  body *{visibility:hidden}
+  #cv,#cv *{visibility:visible}
+  #cv{position:absolute;top:0;right:0;left:0;box-shadow:none;min-height:auto}
+}
 </style>
 </head>
 <body>
 
 <div class="box">
-<h1>🧭 طريقي GPS</h1>
+<h1>📄 صانع CV</h1>
+
+<div class="layout">
+<div>
+<div class="card">
+<h2>👤 المعلومات الشخصية</h2>
+<input id="name" placeholder="الاسم الكامل">
+<input id="job" placeholder="المهنة، مثال: بائع / تقني / سائق">
+<input id="phone" placeholder="رقم الهاتف">
+<input id="email" type="email" placeholder="البريد الإلكتروني">
+<input id="city" placeholder="المدينة">
+<textarea id="summary" placeholder="نبذة قصيرة عليك وشنو كتعرف تدير"></textarea>
+
+<h3>لون CV</h3>
+<div class="colors">
+<div class="color" style="background:#0e7c86" onclick="setColor('#0e7c86')"></div>
+<div class="color" style="background:#073b4c" onclick="setColor('#073b4c')"></div>
+<div class="color" style="background:#159947" onclick="setColor('#159947')"></div>
+<div class="color" style="background:#7c3aed" onclick="setColor('#7c3aed')"></div>
+<div class="color" style="background:#d93b3b" onclick="setColor('#d93b3b')"></div>
+<div class="color" style="background:#111827" onclick="setColor('#111827')"></div>
+</div>
+</div>
 
 <div class="card">
-<div>السرعة الحالية</div>
-<div class="speed" id="speed">0</div>
-<div class="unit">كم/ساعة</div>
-
-<div class="grid" style="margin-top:20px">
-<div class="stat">المسافة المتبقية<b id="distance">--</b></div>
-<div class="stat">وقت الوصول<b id="eta">--</b></div>
-<div class="stat">الوصول المتوقع<b id="arrival">--</b></div>
-<div class="stat">دقة GPS<b id="accuracy">--</b></div>
+<h2>💼 الخبرة المهنية</h2>
+<div id="experienceForm"></div>
+<button onclick="addExperience()">➕ زيد خبرة</button>
 </div>
 
-<label>وسيلة التنقل</label>
-<select id="travelMode">
-<option value="driving">🚗 سيارة</option>
-<option value="foot">🚶 على الأقدام</option>
-</select>
-
-<label>حد السرعة</label>
-<select id="speedLimit">
-<option value="40">40 كم/ساعة</option>
-<option value="50">50 كم/ساعة</option>
-<option value="60" selected>60 كم/ساعة</option>
-<option value="80">80 كم/ساعة</option>
-<option value="100">100 كم/ساعة</option>
-<option value="120">120 كم/ساعة</option>
-</select>
-
-<button id="gpsBtn" type="button">تشغيل GPS والصوت</button>
-<button id="testBtn" type="button" style="background:#f4b942;color:#073b4c">
-تجربة سرعة 70 وتنبيه الصوت
-</button>
-
-<div class="tip instruction" id="nextInstruction">
-🧭 التوجيه الصوتي غادي يبدا ملي تختار الوجهة
+<div class="card">
+<h2>🎓 الدراسة والتكوين</h2>
+<div id="educationForm"></div>
+<button onclick="addEducation()">➕ زيد دراسة</button>
 </div>
 
-<div class="tip" id="message">
-اضغط تشغيل GPS، ومن بعد اضغط على البلاصة اللي بغيتي تمشي ليها في الخريطة.
+<div class="card">
+<h2>⭐ المهارات واللغات</h2>
+<label>المهارات، فرق بيناتهم بفاصلة</label>
+<textarea id="skills" placeholder="مثال: البيع، خدمة الزبناء، Excel، قيادة السيارة"></textarea>
+<label>اللغات، فرق بيناتهم بفاصلة</label>
+<textarea id="languages" placeholder="مثال: العربية، الفرنسية، الإنجليزية"></textarea>
+</div>
+
+<div class="card">
+<button onclick="window.print()">🖨️ تحميل CV PDF</button>
+<button class="secondary" onclick="fillExample()">عمر مثال جاهز</button>
+<button class="danger" onclick="clearCV()">مسح كلشي</button>
+<p>المعلومات كتخزن في هاتفك، وملي ترجع غادي تلقاها.</p>
 </div>
 </div>
 
-<div id="map"></div>
+<div>
+<div id="cv" style="--main:#0e7c86">
+<div class="cvHeader">
+<div class="cvName" id="previewName">الاسم الكامل</div>
+<div class="cvJob" id="previewJob">المهنة</div>
+<div class="cvContact" id="previewContact"></div>
+</div>
+
+<div class="cvSection">
+<h2>نبذة مهنية</h2>
+<p id="previewSummary">كتب نبذة قصيرة عليك.</p>
+</div>
+
+<div class="cvSection">
+<h2>الخبرة المهنية</h2>
+<div id="previewExperience"></div>
+</div>
+
+<div class="cvSection">
+<h2>الدراسة والتكوين</h2>
+<div id="previewEducation"></div>
+</div>
+
+<div class="cvSection">
+<h2>المهارات</h2>
+<div class="tags" id="previewSkills"></div>
+</div>
+
+<div class="cvSection">
+<h2>اللغات</h2>
+<div class="tags" id="previewLanguages"></div>
+</div>
+</div>
+</div>
+</div>
 </div>
 
 <script>
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
+let cvData=JSON.parse(localStorage.getItem("cvMakerData")||"null")||{
+  name:"",job:"",phone:"",email:"",city:"",summary:"",
+  skills:"",languages:"",color:"#0e7c86",
+  experiences:[{title:"",company:"",date:"",desc:""}],
+  educations:[{title:"",school:"",date:""}]
+};
 
-let map=null,userMarker=null,destinationMarker=null,routeLine=null;
-let currentPosition=null,destination=null,watchId=null;
-let routeSteps=[],currentStep=0;
-let spoken200=false,spoken50=false,lastSpeedAlert=0;
-let routeCalculated=false;
-let lastLat=null,lastLng=null,lastTime=null;
-
-function setMessage(text){ $("message").textContent=text; }
-
-function speak(text){
-  try{
-    if(!window.speechSynthesis)return;
-    speechSynthesis.cancel();
-    const voice=new SpeechSynthesisUtterance(text);
-    voice.lang="ar-MA";
-    voice.rate=.95;
-    speechSynthesis.speak(voice);
-  }catch(e){}
+function save(){
+  localStorage.setItem("cvMakerData",JSON.stringify(cvData));
+}
+function escapeHTML(text){
+  return String(text||"")
+    .replaceAll("&","&amp;").replaceAll("<","&lt;")
+    .replaceAll(">","&gt;").replaceAll('"',"&quot;");
+}
+function setColor(color){
+  cvData.color=color;
+  save();render();
+}
+function addExperience(){
+  cvData.experiences.push({title:"",company:"",date:"",desc:""});
+  save();render();
+}
+function removeExperience(index){
+  cvData.experiences.splice(index,1);
+  save();render();
+}
+function addEducation(){
+  cvData.educations.push({title:"",school:"",date:""});
+  save();render();
+}
+function removeEducation(index){
+  cvData.educations.splice(index,1);
+  save();render();
+}
+function updateField(field,value){
+  cvData[field]=value;
+  save();renderPreview();
+}
+function updateExperience(index,field,value){
+  cvData.experiences[index][field]=value;
+  save();renderPreview();
+}
+function updateEducation(index,field,value){
+  cvData.educations[index][field]=value;
+  save();renderPreview();
+}
+function tagsHTML(text){
+  return text.split(",").map(x=>x.trim()).filter(Boolean)
+    .map(x=>'<span class="tag">'+escapeHTML(x)+"</span>").join("");
 }
 
-function beep(){
-  try{
-    const AudioClass=window.AudioContext||window.webkitAudioContext;
-    const audio=new AudioClass();
-    const oscillator=audio.createOscillator();
-    const gain=audio.createGain();
-    oscillator.frequency.value=950;
-    oscillator.connect(gain);
-    gain.connect(audio.destination);
-    oscillator.start();
-    gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.45);
-    oscillator.stop(audio.currentTime+.45);
-  }catch(e){}
+function renderForms(){
+  ["name","job","phone","email","city","summary","skills","languages"]
+    .forEach(field=>{ $(field).value=cvData[field]||""; });
+
+  $("experienceForm").innerHTML=cvData.experiences.map((x,i)=>`
+    <div class="item">
+      <input placeholder="المنصب، مثال: بائع"
+        value="${escapeHTML(x.title)}"
+        oninput="updateExperience(${i},'title',this.value)">
+      <input placeholder="الشركة أو المحل"
+        value="${escapeHTML(x.company)}"
+        oninput="updateExperience(${i},'company',this.value)">
+      <input placeholder="المدة، مثال: 2022 - 2025"
+        value="${escapeHTML(x.date)}"
+        oninput="updateExperience(${i},'date',this.value)">
+      <textarea placeholder="شنو كنتي كتدير في هاد الخدمة؟"
+        oninput="updateExperience(${i},'desc',this.value)">${escapeHTML(x.desc)}</textarea>
+      <button class="danger small" onclick="removeExperience(${i})">حذف الخبرة</button>
+    </div>`).join("");
+
+  $("educationForm").innerHTML=cvData.educations.map((x,i)=>`
+    <div class="item">
+      <input placeholder="الشهادة أو التكوين"
+        value="${escapeHTML(x.title)}"
+        oninput="updateEducation(${i},'title',this.value)">
+      <input placeholder="المدرسة أو المعهد"
+        value="${escapeHTML(x.school)}"
+        oninput="updateEducation(${i},'school',this.value)">
+      <input placeholder="السنة، مثال: 2021"
+        value="${escapeHTML(x.date)}"
+        oninput="updateEducation(${i},'date',this.value)">
+      <button class="danger small" onclick="removeEducation(${i})">حذف الدراسة</button>
+    </div>`).join("");
 }
 
-function showSpeed(speed){
-  $("speed").textContent=Math.round(speed);
-  checkSpeedAlert(speed);
+function renderPreview(){
+  $("cv").style.setProperty("--main",cvData.color||"#0e7c86");
+  $("previewName").textContent=cvData.name||"الاسم الكامل";
+  $("previewJob").textContent=cvData.job||"المهنة";
+  $("previewContact").textContent=
+    [cvData.phone,cvData.email,cvData.city].filter(Boolean).join("  |  ");
+  $("previewSummary").textContent=
+    cvData.summary||"كتب نبذة قصيرة عليك.";
+
+  $("previewExperience").innerHTML=
+    cvData.experiences.filter(x=>x.title||x.company).map(x=>`
+      <div class="cvItem">
+        <b>${escapeHTML(x.title)}</b>
+        ${x.company?" - "+escapeHTML(x.company):""}
+        <div class="cvDate">${escapeHTML(x.date)}</div>
+        <p>${escapeHTML(x.desc)}</p>
+      </div>`).join("")||"<p>زيد الخبرة المهنية ديالك.</p>";
+
+  $("previewEducation").innerHTML=
+    cvData.educations.filter(x=>x.title||x.school).map(x=>`
+      <div class="cvItem">
+        <b>${escapeHTML(x.title)}</b>
+        ${x.school?" - "+escapeHTML(x.school):""}
+        <div class="cvDate">${escapeHTML(x.date)}</div>
+      </div>`).join("")||"<p>زيد الدراسة أو التكوين.</p>";
+
+  $("previewSkills").innerHTML=tagsHTML(cvData.skills);
+  $("previewLanguages").innerHTML=tagsHTML(cvData.languages);
 }
 
-function checkSpeedAlert(speed){
-  const limit=+$("speedLimit").value;
-  if(speed>limit){
-    $("speed").style.color="#d93b3b";
-    if(Date.now()-lastSpeedAlert>10000){
-      lastSpeedAlert=Date.now();
-      beep();
-      if(navigator.vibrate)navigator.vibrate([250,120,250]);
-      speak("تنبيه، فتي حد السرعة. نقص السرعة");
-      setMessage("⚠️ راك فايت "+limit+" كم في الساعة");
-    }
-  }else{
-    $("speed").style.color="#0e7c86";
-  }
+function render(){
+  renderForms();
+  renderPreview();
 }
 
-function distanceMeters(lat1,lng1,lat2,lng2){
-  const R=6371000;
-  const p1=lat1*Math.PI/180,p2=lat2*Math.PI/180;
-  const dp=(lat2-lat1)*Math.PI/180;
-  const dl=(lng2-lng1)*Math.PI/180;
-  const a=Math.sin(dp/2)**2+
-    Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;
-  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+function fillExample(){
+  cvData={
+    name:"يوسف العلوي",
+    job:"بائع وخدمة الزبناء",
+    phone:"06 00 00 00 00",
+    email:"youssef@email.com",
+    city:"الدار البيضاء",
+    summary:"عندي خبرة في البيع وخدمة الزبناء وتنظيم السلعة، وكنعرف نتعامل مع الناس ونحقق أهداف البيع.",
+    skills:"البيع, خدمة الزبناء, تنظيم المخزون, Excel, العمل الجماعي",
+    languages:"العربية, الفرنسية",
+    color:"#0e7c86",
+    experiences:[{
+      title:"بائع",
+      company:"محل تجاري",
+      date:"2022 - 2025",
+      desc:"استقبال الزبناء، شرح المنتجات، ترتيب السلعة، وتتبع المبيعات اليومية."
+    }],
+    educations:[{
+      title:"بكالوريا",
+      school:"ثانوية",
+      date:"2021"
+    }]
+  };
+  save();render();
 }
 
-function calculateSpeed(position){
-  const lat=position.coords.latitude;
-  const lng=position.coords.longitude;
-  const time=position.timestamp;
-
-  if(position.coords.speed!==null &&
-     position.coords.speed!==undefined){
-    lastLat=lat;lastLng=lng;lastTime=time;
-    return position.coords.speed*3.6;
-  }
-
-  let speed=0;
-  if(lastLat!==null && time>lastTime){
-    const meters=distanceMeters(lastLat,lastLng,lat,lng);
-    const seconds=(time-lastTime)/1000;
-    if(seconds>0 && meters>2){
-      speed=(meters/seconds)*3.6;
-    }
-  }
-  lastLat=lat;lastLng=lng;lastTime=time;
-  return speed;
+function clearCV(){
+  if(!confirm("غادي تمسح معلومات CV كاملة. متأكد؟"))return;
+  localStorage.removeItem("cvMakerData");
+  location.reload();
 }
 
-function instructionText(step){
-  const type=step.maneuver.type;
-  const modifier=step.maneuver.modifier||"";
-  if(type==="depart")return "بدا الطريق";
-  if(type==="arrive")return "وصلتي للوجهة";
-  if(modifier.includes("uturn"))return "دير نصف دورة";
-  if(modifier.includes("sharp left"))return "دور مزيان على اليسار";
-  if(modifier.includes("sharp right"))return "دور مزيان على اليمين";
-  if(modifier.includes("slight left"))return "ميل شوية على اليسار";
-  if(modifier.includes("slight right"))return "ميل شوية على اليمين";
-  if(modifier.includes("left"))return "دور على اليسار";
-  if(modifier.includes("right"))return "دور على اليمين";
-  if(type==="roundabout"||type==="rotary")return "دخل للرونبوان";
-  if(type==="merge")return "دخل للطريق";
-  if(type==="fork")return "ختار الطريق اللي قدامك";
-  return "كمل نيشان";
-}
-
-function checkVoiceGuidance(){
-  if(!currentPosition||!routeSteps.length)return;
-  if(currentStep>=routeSteps.length)return;
-
-  const step=routeSteps[currentStep];
-  const point=L.latLng(
-    step.maneuver.location[1],
-    step.maneuver.location[0]
-  );
-  const distance=currentPosition.distanceTo(point);
-  const instruction=instructionText(step);
-
-  $("nextInstruction").textContent=
-    "🧭 "+instruction+" بعد "+Math.round(distance)+" متر";
-
-  if(distance<=220&&distance>70&&!spoken200){
-    spoken200=true;
-    speak("بعد مئتين متر، "+instruction);
-  }
-  if(distance<=70&&distance>25&&!spoken50){
-    spoken50=true;
-    speak(instruction+" دابا");
-  }
-  if(distance<=25){
-    currentStep++;
-    spoken200=false;
-    spoken50=false;
-    if(currentStep>=routeSteps.length){
-      speak("وصلتي للوجهة");
-      $("nextInstruction").textContent="🏁 وصلتي للوجهة";
-      setMessage("🏁 وصلتي بالسلامة");
-    }
-  }
-}
-
-function startGPS(){
-  speak("تم تشغيل جي بي إس");
-
-  if(!window.isSecureContext){
-    setMessage("⚠️ GPS خاصو رابط HTTPS. افتح التطبيق من رابط GitHub Pages ماشي من ملف محلي.");
-    return;
-  }
-  if(!navigator.geolocation){
-    setMessage("⚠️ المتصفح ما كيدعمش GPS");
-    return;
-  }
-  if(watchId!==null){
-    setMessage("GPS خدام من قبل ✅ تحرك شوية باش تبان السرعة");
-    return;
-  }
-
-  setMessage("كنقلب على موقعك... سمح للمتصفح باستعمال الموقع");
-
-  watchId=navigator.geolocation.watchPosition(
-    position=>{
-      const lat=position.coords.latitude;
-      const lng=position.coords.longitude;
-      const speed=calculateSpeed(position);
-
-      showSpeed(speed);
-      $("accuracy").textContent=
-        Math.round(position.coords.accuracy)+" متر";
-
-      if(window.L){
-        currentPosition=L.latLng(lat,lng);
-
-        if(!userMarker){
-          userMarker=L.marker(currentPosition)
-            .addTo(map).bindPopup("📍 موقعك الحالي");
-          map.setView(currentPosition,16);
-        }else{
-          userMarker.setLatLng(currentPosition);
-        }
-      }
-
-      checkVoiceGuidance();
-
-      if(destination&&!routeCalculated){
-        calculateRoute();
-      }else if(!destination){
-        setMessage("لقينا موقعك ✅ اضغط على الوجهة في الخريطة. السرعة كتبان ملي تتحرك.");
-      }
-    },
-    error=>{
-      let text="ما قدرناش نلقاو موقعك.";
-      if(error.code===1)
-        text="⚠️ رفضتي إذن الموقع. دخل لإعدادات المتصفح وسمح بالموقع لهاد الرابط.";
-      if(error.code===2)
-        text="⚠️ GPS ما لقاش الإشارة. فعل الموقع وخرج لبلاصة مفتوحة.";
-      if(error.code===3)
-        text="⚠️ GPS طول بزاف. عاود المحاولة.";
-      setMessage(text);
-      watchId=null;
-    },
-    {enableHighAccuracy:true,maximumAge:1000,timeout:15000}
-  );
-}
-
-async function calculateRoute(){
-  if(!currentPosition||!destination)return;
-
-  const mode=$("travelMode").value;
-  const url=
-    "https://router.project-osrm.org/route/v1/"+mode+"/"+
-    currentPosition.lng+","+currentPosition.lat+";"+
-    destination.lng+","+destination.lat+
-    "?overview=full&geometries=geojson&steps=true";
-
-  setMessage("كنحسب ليك الطريق...");
-
-  try{
-    const response=await fetch(url);
-    const result=await response.json();
-
-    if(!result.routes||!result.routes.length){
-      setMessage("ما لقيناش طريق لهاد الوجهة");
-      return;
-    }
-
-    const route=result.routes[0];
-    routeCalculated=true;
-    routeSteps=route.legs[0].steps;
-    currentStep=routeSteps.length>1?1:0;
-    spoken200=false;
-    spoken50=false;
-
-    const distanceKm=route.distance/1000;
-    const durationMinutes=route.duration/60;
-    const arrivalTime=new Date(Date.now()+route.duration*1000);
-
-    $("distance").textContent=
-      distanceKm<1
-      ?Math.round(route.distance)+" متر"
-      :distanceKm.toFixed(1)+" كم";
-
-    $("eta").textContent=
-      durationMinutes<60
-      ?Math.round(durationMinutes)+" دقيقة"
-      :Math.floor(durationMinutes/60)+" س "+
-       Math.round(durationMinutes%60)+" د";
-
-    $("arrival").textContent=
-      arrivalTime.toLocaleTimeString("fr-FR",{
-        hour:"2-digit",minute:"2-digit"
-      });
-
-    const coordinates=route.geometry.coordinates.map(
-      point=>[point[1],point[0]]
-    );
-
-    if(routeLine)map.removeLayer(routeLine);
-    routeLine=L.polyline(coordinates,{
-      color:"#0e7c86",weight:6
-    }).addTo(map);
-
-    map.fitBounds(routeLine.getBounds(),{padding:[30,30]});
-
-    setMessage(
-      mode==="driving"
-      ?"🚗 الطريق بالسيارة واجدة"
-      :"🚶 الطريق على الأقدام واجدة"
-    );
-
-    speak("بدات الرحلة، تبع الطريق في الخريطة");
-    checkVoiceGuidance();
-
-  }catch(error){
-    setMessage("وقع مشكل في حساب الطريق، تأكد من الإنترنت");
-  }
-}
-
-$("gpsBtn").addEventListener("click",startGPS);
-
-$("testBtn").addEventListener("click",()=>{
-  lastSpeedAlert=0;
-  showSpeed(70);
-  setMessage("هادي غير تجربة: السرعة 70 والحد 60");
-  setTimeout(()=>showSpeed(0),4000);
-});
-
-$("travelMode").addEventListener("change",()=>{
-  routeCalculated=false;
-  calculateRoute();
-});
-
-if(window.L){
-  map=L.map("map").setView([33.5731,-7.5898],13);
-
-  L.tileLayer(
-    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-    {attribution:"© OpenStreetMap"}
-  ).addTo(map);
-
-  map.on("click",e=>{
-    destination=e.latlng;
-    routeCalculated=false;
-
-    if(destinationMarker){
-      destinationMarker.setLatLng(destination);
-    }else{
-      destinationMarker=L.marker(destination)
-        .addTo(map).bindPopup("🏁 الوجهة");
-    }
-    destinationMarker.openPopup();
-
-    if(!currentPosition){
-      setMessage("اخترتي الوجهة، دابا اضغط تشغيل GPS");
-      return;
-    }
-    calculateRoute();
+["name","job","phone","email","city","summary","skills","languages"]
+  .forEach(field=>{
+    $(field).addEventListener("input",e=>updateField(field,e.target.value));
   });
-}else{
-  $("map").innerHTML=
-    "<p style='padding:25px;text-align:center'>⚠️ الخريطة ما تحملاتش. تأكد من الإنترنت وعاود فتح الصفحة.</p>";
-  setMessage("الخريطة ما تحملاتش، ولكن زر GPS والتجربة خاصهم يخدمو.");
-}
+
+render();
 </script>
 </body>
 </html>
