@@ -4,17 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>طريقي GPS</title>
-
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;background:#eef6f7;color:#12333f}
 .box{max-width:900px;margin:auto;padding:15px}
 h1{text-align:center;color:#073b4c}
 .card{background:#fff;border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 8px 25px #0001;text-align:center}
-#map{height:430px;border-radius:20px;z-index:1}
+#map{height:430px;border-radius:20px;z-index:1;background:#dcebee}
 .speed{font-size:76px;font-weight:bold;color:#0e7c86;line-height:1}
 .unit{font-size:20px;color:#567}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -46,7 +44,7 @@ button{border:0;background:#0e7c86;color:#fff;font-weight:bold;cursor:pointer}
 </div>
 
 <label>وسيلة التنقل</label>
-<select id="travelMode" onchange="calculateRoute()">
+<select id="travelMode">
 <option value="driving">🚗 سيارة</option>
 <option value="foot">🚶 على الأقدام</option>
 </select>
@@ -61,7 +59,10 @@ button{border:0;background:#0e7c86;color:#fff;font-weight:bold;cursor:pointer}
 <option value="120">120 كم/ساعة</option>
 </select>
 
-<button onclick="startGPS()">تشغيل GPS والصوت</button>
+<button id="gpsBtn" type="button">تشغيل GPS والصوت</button>
+<button id="testBtn" type="button" style="background:#f4b942;color:#073b4c">
+تجربة سرعة 70 وتنبيه الصوت
+</button>
 
 <div class="tip instruction" id="nextInstruction">
 🧭 التوجيه الصوتي غادي يبدا ملي تختار الوجهة
@@ -76,129 +77,146 @@ button{border:0;background:#0e7c86;color:#fff;font-weight:bold;cursor:pointer}
 </div>
 
 <script>
-let map = L.map("map").setView([33.5731,-7.5898],13);
+const $ = id => document.getElementById(id);
 
-L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
-  attribution:"© OpenStreetMap"
-}).addTo(map);
+let map=null,userMarker=null,destinationMarker=null,routeLine=null;
+let currentPosition=null,destination=null,watchId=null;
+let routeSteps=[],currentStep=0;
+let spoken200=false,spoken50=false,lastSpeedAlert=0;
+let routeCalculated=false;
+let lastLat=null,lastLng=null,lastTime=null;
 
-let currentPosition = null;
-let destination = null;
-let userMarker = null;
-let destinationMarker = null;
-let routeLine = null;
-let watchId = null;
-
-let routeSteps = [];
-let currentStep = 0;
-let spoken200 = false;
-let spoken50 = false;
-let lastSpeedAlert = 0;
-let routeCalculated = false;
+function setMessage(text){ $("message").textContent=text; }
 
 function speak(text){
-  if(!window.speechSynthesis) return;
-  const voice = new SpeechSynthesisUtterance(text);
-  voice.lang = "ar-MA";
-  voice.rate = 0.95;
-  speechSynthesis.speak(voice);
+  try{
+    if(!window.speechSynthesis)return;
+    speechSynthesis.cancel();
+    const voice=new SpeechSynthesisUtterance(text);
+    voice.lang="ar-MA";
+    voice.rate=.95;
+    speechSynthesis.speak(voice);
+  }catch(e){}
 }
 
 function beep(){
   try{
-    const audio = new (window.AudioContext || window.webkitAudioContext)();
-    const oscillator = audio.createOscillator();
-    const gain = audio.createGain();
-
-    oscillator.frequency.value = 950;
+    const AudioClass=window.AudioContext||window.webkitAudioContext;
+    const audio=new AudioClass();
+    const oscillator=audio.createOscillator();
+    const gain=audio.createGain();
+    oscillator.frequency.value=950;
     oscillator.connect(gain);
     gain.connect(audio.destination);
     oscillator.start();
+    gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.45);
+    oscillator.stop(audio.currentTime+.45);
+  }catch(e){}
+}
 
-    gain.gain.exponentialRampToValueAtTime(
-      0.001, audio.currentTime + 0.45
-    );
-    oscillator.stop(audio.currentTime + 0.45);
-  }catch(error){}
+function showSpeed(speed){
+  $("speed").textContent=Math.round(speed);
+  checkSpeedAlert(speed);
 }
 
 function checkSpeedAlert(speed){
-  const limit = +document.getElementById("speedLimit").value;
-  const speedBox = document.getElementById("speed");
-
-  if(speed > limit){
-    speedBox.style.color = "#d93b3b";
-
-    if(Date.now() - lastSpeedAlert > 10000){
-      lastSpeedAlert = Date.now();
+  const limit=+$("speedLimit").value;
+  if(speed>limit){
+    $("speed").style.color="#d93b3b";
+    if(Date.now()-lastSpeedAlert>10000){
+      lastSpeedAlert=Date.now();
       beep();
-      if(navigator.vibrate) navigator.vibrate([250,120,250]);
+      if(navigator.vibrate)navigator.vibrate([250,120,250]);
       speak("تنبيه، فتي حد السرعة. نقص السرعة");
-      document.getElementById("message").textContent =
-        "⚠️ راك فايت " + limit + " كم في الساعة";
+      setMessage("⚠️ راك فايت "+limit+" كم في الساعة");
     }
   }else{
-    speedBox.style.color = "#0e7c86";
+    $("speed").style.color="#0e7c86";
   }
 }
 
-function instructionText(step){
-  const type = step.maneuver.type;
-  const modifier = step.maneuver.modifier || "";
+function distanceMeters(lat1,lng1,lat2,lng2){
+  const R=6371000;
+  const p1=lat1*Math.PI/180,p2=lat2*Math.PI/180;
+  const dp=(lat2-lat1)*Math.PI/180;
+  const dl=(lng2-lng1)*Math.PI/180;
+  const a=Math.sin(dp/2)**2+
+    Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
 
-  if(type === "depart") return "بدا الطريق";
-  if(type === "arrive") return "وصلتي للوجهة";
-  if(modifier.includes("uturn")) return "دير نصف دورة";
-  if(modifier.includes("sharp left")) return "دور مزيان على اليسار";
-  if(modifier.includes("sharp right")) return "دور مزيان على اليمين";
-  if(modifier.includes("slight left")) return "ميل شوية على اليسار";
-  if(modifier.includes("slight right")) return "ميل شوية على اليمين";
-  if(modifier.includes("left")) return "دور على اليسار";
-  if(modifier.includes("right")) return "دور على اليمين";
-  if(type === "roundabout" || type === "rotary")
-    return "دخل للرونبوان";
-  if(type === "merge") return "دخل للطريق";
-  if(type === "fork") return "ختار الطريق اللي قدامك";
+function calculateSpeed(position){
+  const lat=position.coords.latitude;
+  const lng=position.coords.longitude;
+  const time=position.timestamp;
+
+  if(position.coords.speed!==null &&
+     position.coords.speed!==undefined){
+    lastLat=lat;lastLng=lng;lastTime=time;
+    return position.coords.speed*3.6;
+  }
+
+  let speed=0;
+  if(lastLat!==null && time>lastTime){
+    const meters=distanceMeters(lastLat,lastLng,lat,lng);
+    const seconds=(time-lastTime)/1000;
+    if(seconds>0 && meters>2){
+      speed=(meters/seconds)*3.6;
+    }
+  }
+  lastLat=lat;lastLng=lng;lastTime=time;
+  return speed;
+}
+
+function instructionText(step){
+  const type=step.maneuver.type;
+  const modifier=step.maneuver.modifier||"";
+  if(type==="depart")return "بدا الطريق";
+  if(type==="arrive")return "وصلتي للوجهة";
+  if(modifier.includes("uturn"))return "دير نصف دورة";
+  if(modifier.includes("sharp left"))return "دور مزيان على اليسار";
+  if(modifier.includes("sharp right"))return "دور مزيان على اليمين";
+  if(modifier.includes("slight left"))return "ميل شوية على اليسار";
+  if(modifier.includes("slight right"))return "ميل شوية على اليمين";
+  if(modifier.includes("left"))return "دور على اليسار";
+  if(modifier.includes("right"))return "دور على اليمين";
+  if(type==="roundabout"||type==="rotary")return "دخل للرونبوان";
+  if(type==="merge")return "دخل للطريق";
+  if(type==="fork")return "ختار الطريق اللي قدامك";
   return "كمل نيشان";
 }
 
 function checkVoiceGuidance(){
-  if(!currentPosition || !routeSteps.length) return;
-  if(currentStep >= routeSteps.length) return;
+  if(!currentPosition||!routeSteps.length)return;
+  if(currentStep>=routeSteps.length)return;
 
-  const step = routeSteps[currentStep];
-  const point = L.latLng(
+  const step=routeSteps[currentStep];
+  const point=L.latLng(
     step.maneuver.location[1],
     step.maneuver.location[0]
   );
+  const distance=currentPosition.distanceTo(point);
+  const instruction=instructionText(step);
 
-  const distance = currentPosition.distanceTo(point);
-  const instruction = instructionText(step);
+  $("nextInstruction").textContent=
+    "🧭 "+instruction+" بعد "+Math.round(distance)+" متر";
 
-  document.getElementById("nextInstruction").textContent =
-    "🧭 " + instruction + " بعد " + Math.round(distance) + " متر";
-
-  if(distance <= 220 && distance > 70 && !spoken200){
-    spoken200 = true;
-    speak("بعد مئتين متر، " + instruction);
+  if(distance<=220&&distance>70&&!spoken200){
+    spoken200=true;
+    speak("بعد مئتين متر، "+instruction);
   }
-
-  if(distance <= 70 && distance > 25 && !spoken50){
-    spoken50 = true;
-    speak(instruction + " دابا");
+  if(distance<=70&&distance>25&&!spoken50){
+    spoken50=true;
+    speak(instruction+" دابا");
   }
-
-  if(distance <= 25){
+  if(distance<=25){
     currentStep++;
-    spoken200 = false;
-    spoken50 = false;
-
-    if(currentStep >= routeSteps.length){
+    spoken200=false;
+    spoken50=false;
+    if(currentStep>=routeSteps.length){
       speak("وصلتي للوجهة");
-      document.getElementById("nextInstruction").textContent =
-        "🏁 وصلتي للوجهة";
-      document.getElementById("message").textContent =
-        "🏁 وصلتي بالسلامة";
+      $("nextInstruction").textContent="🏁 وصلتي للوجهة";
+      setMessage("🏁 وصلتي بالسلامة");
     }
   }
 }
@@ -206,166 +224,183 @@ function checkVoiceGuidance(){
 function startGPS(){
   speak("تم تشغيل جي بي إس");
 
+  if(!window.isSecureContext){
+    setMessage("⚠️ GPS خاصو رابط HTTPS. افتح التطبيق من رابط GitHub Pages ماشي من ملف محلي.");
+    return;
+  }
   if(!navigator.geolocation){
-    alert("الهاتف أو المتصفح ما كيدعمش GPS");
+    setMessage("⚠️ المتصفح ما كيدعمش GPS");
+    return;
+  }
+  if(watchId!==null){
+    setMessage("GPS خدام من قبل ✅ تحرك شوية باش تبان السرعة");
     return;
   }
 
-  if(watchId !== null){
-    document.getElementById("message").textContent =
-      "GPS خدام من قبل ✅";
-    return;
-  }
+  setMessage("كنقلب على موقعك... سمح للمتصفح باستعمال الموقع");
 
-  document.getElementById("message").textContent =
-    "كنقلب على موقعك... سمح للمتصفح باستعمال الموقع";
+  watchId=navigator.geolocation.watchPosition(
+    position=>{
+      const lat=position.coords.latitude;
+      const lng=position.coords.longitude;
+      const speed=calculateSpeed(position);
 
-  watchId = navigator.geolocation.watchPosition(
-    position => {
-      const lat = position.coords.latitude;
-      const lng = position.coords.longitude;
-      currentPosition = L.latLng(lat,lng);
+      showSpeed(speed);
+      $("accuracy").textContent=
+        Math.round(position.coords.accuracy)+" متر";
 
-      const speedMs = position.coords.speed;
-      const speedKmh = speedMs === null ? 0 : speedMs * 3.6;
+      if(window.L){
+        currentPosition=L.latLng(lat,lng);
 
-      document.getElementById("speed").textContent =
-        Math.round(speedKmh);
+        if(!userMarker){
+          userMarker=L.marker(currentPosition)
+            .addTo(map).bindPopup("📍 موقعك الحالي");
+          map.setView(currentPosition,16);
+        }else{
+          userMarker.setLatLng(currentPosition);
+        }
+      }
 
-      document.getElementById("accuracy").textContent =
-        Math.round(position.coords.accuracy) + " متر";
-
-      checkSpeedAlert(speedKmh);
       checkVoiceGuidance();
 
-      if(!userMarker){
-        userMarker = L.marker(currentPosition)
-          .addTo(map)
-          .bindPopup("📍 موقعك الحالي");
-        map.setView(currentPosition,16);
-      }else{
-        userMarker.setLatLng(currentPosition);
-      }
-
-      if(destination && !routeCalculated){
+      if(destination&&!routeCalculated){
         calculateRoute();
       }else if(!destination){
-        document.getElementById("message").textContent =
-          "لقينا موقعك ✅ اضغط على الوجهة في الخريطة";
+        setMessage("لقينا موقعك ✅ اضغط على الوجهة في الخريطة. السرعة كتبان ملي تتحرك.");
       }
     },
-    error => {
-      document.getElementById("message").textContent =
-        "ما قدرناش نلقاو موقعك. فعل GPS وسمح للمتصفح بالموقع.";
+    error=>{
+      let text="ما قدرناش نلقاو موقعك.";
+      if(error.code===1)
+        text="⚠️ رفضتي إذن الموقع. دخل لإعدادات المتصفح وسمح بالموقع لهاد الرابط.";
+      if(error.code===2)
+        text="⚠️ GPS ما لقاش الإشارة. فعل الموقع وخرج لبلاصة مفتوحة.";
+      if(error.code===3)
+        text="⚠️ GPS طول بزاف. عاود المحاولة.";
+      setMessage(text);
+      watchId=null;
     },
-    {
-      enableHighAccuracy:true,
-      maximumAge:1000,
-      timeout:10000
-    }
+    {enableHighAccuracy:true,maximumAge:1000,timeout:15000}
   );
 }
 
-map.on("click", function(e){
-  destination = e.latlng;
-  routeCalculated = false;
-
-  if(destinationMarker){
-    destinationMarker.setLatLng(destination);
-  }else{
-    destinationMarker = L.marker(destination)
-      .addTo(map)
-      .bindPopup("🏁 الوجهة");
-  }
-
-  destinationMarker.openPopup();
-
-  if(!currentPosition){
-    document.getElementById("message").textContent =
-      "اخترتي الوجهة، دابا اضغط تشغيل GPS";
-    return;
-  }
-
-  calculateRoute();
-});
-
 async function calculateRoute(){
-  if(!currentPosition || !destination) return;
+  if(!currentPosition||!destination)return;
 
-  const mode = document.getElementById("travelMode").value;
-
-  const url =
-    "https://router.project-osrm.org/route/v1/" + mode + "/" +
-    currentPosition.lng + "," + currentPosition.lat + ";" +
-    destination.lng + "," + destination.lat +
+  const mode=$("travelMode").value;
+  const url=
+    "https://router.project-osrm.org/route/v1/"+mode+"/"+
+    currentPosition.lng+","+currentPosition.lat+";"+
+    destination.lng+","+destination.lat+
     "?overview=full&geometries=geojson&steps=true";
 
-  document.getElementById("message").textContent =
-    "كنحسب ليك الطريق...";
+  setMessage("كنحسب ليك الطريق...");
 
   try{
-    const response = await fetch(url);
-    const result = await response.json();
+    const response=await fetch(url);
+    const result=await response.json();
 
-    if(!result.routes || !result.routes.length){
-      document.getElementById("message").textContent =
-        "ما لقيناش طريق لهاد الوجهة";
+    if(!result.routes||!result.routes.length){
+      setMessage("ما لقيناش طريق لهاد الوجهة");
       return;
     }
 
-    const route = result.routes[0];
-    routeCalculated = true;
+    const route=result.routes[0];
+    routeCalculated=true;
+    routeSteps=route.legs[0].steps;
+    currentStep=routeSteps.length>1?1:0;
+    spoken200=false;
+    spoken50=false;
 
-    routeSteps = route.legs[0].steps;
-    currentStep = routeSteps.length > 1 ? 1 : 0;
-    spoken200 = false;
-    spoken50 = false;
+    const distanceKm=route.distance/1000;
+    const durationMinutes=route.duration/60;
+    const arrivalTime=new Date(Date.now()+route.duration*1000);
 
-    const distanceKm = route.distance / 1000;
-    const durationMinutes = route.duration / 60;
-    const arrivalTime = new Date(Date.now() + route.duration * 1000);
+    $("distance").textContent=
+      distanceKm<1
+      ?Math.round(route.distance)+" متر"
+      :distanceKm.toFixed(1)+" كم";
 
-    document.getElementById("distance").textContent =
-      distanceKm < 1
-      ? Math.round(route.distance) + " متر"
-      : distanceKm.toFixed(1) + " كم";
+    $("eta").textContent=
+      durationMinutes<60
+      ?Math.round(durationMinutes)+" دقيقة"
+      :Math.floor(durationMinutes/60)+" س "+
+       Math.round(durationMinutes%60)+" د";
 
-    document.getElementById("eta").textContent =
-      durationMinutes < 60
-      ? Math.round(durationMinutes) + " دقيقة"
-      : Math.floor(durationMinutes/60) + " س " +
-        Math.round(durationMinutes%60) + " د";
-
-    document.getElementById("arrival").textContent =
+    $("arrival").textContent=
       arrivalTime.toLocaleTimeString("fr-FR",{
         hour:"2-digit",minute:"2-digit"
       });
 
-    const coordinates = route.geometry.coordinates.map(
-      point => [point[1],point[0]]
+    const coordinates=route.geometry.coordinates.map(
+      point=>[point[1],point[0]]
     );
 
-    if(routeLine) map.removeLayer(routeLine);
-
-    routeLine = L.polyline(coordinates,{
-      color:"#0e7c86",
-      weight:6
+    if(routeLine)map.removeLayer(routeLine);
+    routeLine=L.polyline(coordinates,{
+      color:"#0e7c86",weight:6
     }).addTo(map);
 
     map.fitBounds(routeLine.getBounds(),{padding:[30,30]});
 
-    document.getElementById("message").textContent =
-      mode === "driving"
-      ? "🚗 الطريق بالسيارة واجدة"
-      : "🚶 الطريق على الأقدام واجدة";
+    setMessage(
+      mode==="driving"
+      ?"🚗 الطريق بالسيارة واجدة"
+      :"🚶 الطريق على الأقدام واجدة"
+    );
 
     speak("بدات الرحلة، تبع الطريق في الخريطة");
     checkVoiceGuidance();
 
   }catch(error){
-    document.getElementById("message").textContent =
-      "وقع مشكل في حساب الطريق، تأكد من الإنترنت";
+    setMessage("وقع مشكل في حساب الطريق، تأكد من الإنترنت");
   }
+}
+
+$("gpsBtn").addEventListener("click",startGPS);
+
+$("testBtn").addEventListener("click",()=>{
+  lastSpeedAlert=0;
+  showSpeed(70);
+  setMessage("هادي غير تجربة: السرعة 70 والحد 60");
+  setTimeout(()=>showSpeed(0),4000);
+});
+
+$("travelMode").addEventListener("change",()=>{
+  routeCalculated=false;
+  calculateRoute();
+});
+
+if(window.L){
+  map=L.map("map").setView([33.5731,-7.5898],13);
+
+  L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {attribution:"© OpenStreetMap"}
+  ).addTo(map);
+
+  map.on("click",e=>{
+    destination=e.latlng;
+    routeCalculated=false;
+
+    if(destinationMarker){
+      destinationMarker.setLatLng(destination);
+    }else{
+      destinationMarker=L.marker(destination)
+        .addTo(map).bindPopup("🏁 الوجهة");
+    }
+    destinationMarker.openPopup();
+
+    if(!currentPosition){
+      setMessage("اخترتي الوجهة، دابا اضغط تشغيل GPS");
+      return;
+    }
+    calculateRoute();
+  });
+}else{
+  $("map").innerHTML=
+    "<p style='padding:25px;text-align:center'>⚠️ الخريطة ما تحملاتش. تأكد من الإنترنت وعاود فتح الصفحة.</p>";
+  setMessage("الخريطة ما تحملاتش، ولكن زر GPS والتجربة خاصهم يخدمو.");
 }
 </script>
 </body>
