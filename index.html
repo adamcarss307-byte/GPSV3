@@ -1,658 +1,423 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>صانع CV احترافي</title>
+<title>ScanPro</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#eef2f3;color:#17333d;padding:15px}
-.box{max-width:1250px;margin:auto}
-h1{text-align:center}
-.layout{display:grid;grid-template-columns:420px 1fr;gap:20px;align-items:start}
-.card{background:#fff;border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 8px 25px #0001}
-input,textarea,select{width:100%;padding:13px;margin:6px 0 12px;border:2px solid #dcebee;border-radius:12px;font-size:16px;background:#fff}
-textarea{min-height:85px;resize:vertical}
-button{width:100%;padding:14px;border:0;border-radius:12px;background:#5f9296;color:#fff;font-size:16px;font-weight:bold;cursor:pointer;margin-top:8px}
-button:disabled{opacity:.6;cursor:wait}
-.secondary{background:#e8c7b8;color:#17333d}
-.danger{background:#ffe5e5;color:#c62828}
-.small{width:auto;padding:8px 13px;font-size:14px}
-.item{border:2px solid #edf3f4;border-radius:15px;padding:14px;margin:12px 0}
-.templates,.languages{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.templateBtn,.languageBtn{margin:0;padding:15px 8px;border:3px solid transparent}
-.templateBtn.active,.languageBtn.active{border-color:#111;transform:scale(1.02)}
-.languageBtn{background:#eef6f7;color:#17333d}
-.tClassic{background:linear-gradient(90deg,#6f9ea3 40%,#e8c7b8 40%);color:#111}
-.tDark{background:linear-gradient(90deg,#151515 40%,#c9a227 40%);color:#fff}
-.tMinimal{background:#fff;color:#111;border-color:#ddd}
-.tBlue{background:linear-gradient(90deg,#123f6d 40%,#dbeafe 40%);color:#111}
-.message{font-weight:bold;line-height:1.7}
+body{margin:0;background:#f6f7f7;color:#111;padding-bottom:92px}
+.top{padding:18px 18px 8px;background:linear-gradient(#fff,#f6f7f7)}
+.searchRow{display:flex;gap:14px;align-items:center}
+.search{flex:1;background:#f1f2f2;border-radius:12px;padding:15px 18px;display:flex;gap:12px;align-items:center}
+.search input{border:0;outline:0;background:transparent;font-size:18px;width:100%}
+.iconBtn{font-size:31px}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 8px;padding:28px 8px 10px;text-align:center}
+.tool{cursor:pointer}
+.toolIcon{width:76px;height:76px;margin:auto;border-radius:50%;background:#fff;border:1px solid #edf0f0;display:flex;align-items:center;justify-content:center;font-size:36px;color:#00a99a;box-shadow:0 4px 14px #00000008}
+.tool p{margin:10px 0 0;font-size:16px;line-height:1.25}
+.section{background:#fff;border-radius:24px 24px 0 0;padding:24px 18px;min-height:55vh}
+.sectionHead{display:flex;justify-content:space-between;align-items:center}
+.sectionHead h2{font-size:30px;margin:0}
+.sectionHead span{color:#888;font-size:17px}
+.doc{display:flex;gap:16px;align-items:center;padding:18px 0;border-bottom:1px solid #eee;cursor:pointer}
+.thumb{width:82px;height:82px;border-radius:10px;object-fit:cover;background:#eef7f6;border:1px solid #eee}
+.docInfo{flex:1;min-width:0}
+.docName{font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.docMeta{color:#999;margin-top:8px;font-size:16px}
+.delete{background:#ffe5e5;color:#d93b3b;border:0;border-radius:10px;padding:10px}
+.empty{text-align:center;color:#888;padding:55px 15px;font-size:18px;line-height:1.7}
+.fab{position:fixed;right:24px;bottom:105px;width:82px;height:82px;border-radius:50%;border:0;background:#00a99a;color:#fff;font-size:38px;box-shadow:0 10px 28px #00a99a66;cursor:pointer;z-index:5}
+.bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #eee;display:grid;grid-template-columns:repeat(4,1fr);padding:10px 5px 14px;text-align:center;color:#999;z-index:6}
+.bottom div{font-size:15px}
+.bottom b{display:block;font-size:27px;margin-bottom:3px}
+.bottom .active{color:#00a99a}
 
-.cvWrap{overflow:auto;padding:5px}
-#cv{
- --side:#6f9ea3;--head:#e8c7b8;--accent:#6f9ea3;
- width:794px;min-height:1123px;margin:auto;background:#fff;
- display:grid;grid-template-columns:285px 1fr;grid-template-rows:245px 1fr;
- box-shadow:0 12px 40px #0003;direction:ltr;text-align:left;overflow:hidden;
-}
-#cv.rtl{direction:rtl;text-align:right}
-#cv.rtl .cvName{text-transform:none;letter-spacing:0}
-#cv.rtl .mainSection h2:before{content:"◀"}
-.photoBox{background:var(--side);display:flex;align-items:center;justify-content:center;padding:28px}
-.photoCircle{width:190px;height:190px;border-radius:50%;border:5px solid #fff;overflow:hidden;background:#dcebee;display:flex;align-items:center;justify-content:center;color:#5f7d82;font-weight:bold}
-.photoCircle img{width:100%;height:100%;object-fit:cover;display:none}
-.nameBox{background:var(--head);padding:58px 42px;display:flex;flex-direction:column;justify-content:center}
-.cvName{font-size:43px;line-height:1.08;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#111;overflow-wrap:anywhere}
-.cvJob{font-size:20px;font-style:italic;margin-top:12px;color:#333}
-.sidebar{background:var(--side);color:#fff;padding:38px 34px;line-height:1.65}
-.main{padding:38px 42px;line-height:1.6;color:#222}
-.sideSection{margin-bottom:42px}
-.sideSection h2,.mainSection h2{font-size:19px;letter-spacing:1px;text-transform:uppercase;margin:0 0 18px}
-.mainSection{margin-bottom:38px}
-.mainSection h2{display:flex;align-items:center;gap:12px;color:#111}
-.mainSection h2:before{content:"➤";color:var(--accent);font-size:22px}
-.cvItem{margin-bottom:22px}
-.cvItem b{display:block;text-transform:uppercase;font-size:16px}
-#cv.rtl .cvItem b{text-transform:none}
-.contactLine{margin:12px 0;overflow-wrap:anywhere}
-.listLine{margin:7px 0}
-
-#cv.dark{--side:#151515;--head:#242424;--accent:#c9a227}
-#cv.dark .cvName{color:#c9a227}
-#cv.dark .cvJob{color:#eee}
-#cv.dark .photoCircle{border-color:#c9a227;border-radius:24px}
-#cv.dark .sideSection h2{color:#c9a227;border-bottom:1px solid #c9a227;padding-bottom:8px}
-#cv.dark .mainSection h2{border-bottom:2px solid #c9a227;padding-bottom:8px}
-#cv.dark .mainSection h2:before{content:"◆";font-size:15px}
-
-#cv.minimal{--side:#fff;--head:#fff;--accent:#111;grid-template-columns:250px 1fr}
-#cv.minimal .photoBox{border-right:1px solid #ddd}
-#cv.minimal .sidebar{background:#fff;color:#222;border-right:1px solid #ddd}
-#cv.rtl.minimal .photoBox,#cv.rtl.minimal .sidebar{border-right:0;border-left:1px solid #ddd}
-#cv.minimal .nameBox{border-bottom:3px solid #111}
-#cv.minimal .cvName{font-size:38px;letter-spacing:3px;font-weight:500}
-#cv.minimal .cvJob{font-style:normal;letter-spacing:2px;text-transform:uppercase;font-size:16px}
-#cv.minimal .photoCircle{border-color:#111;width:165px;height:165px}
-#cv.minimal .sideSection h2,#cv.minimal .mainSection h2{font-size:15px;letter-spacing:3px}
-#cv.minimal .mainSection h2:before{content:"";width:28px;height:2px;background:#111}
-
-#cv.blue{--side:#123f6d;--head:#dbeafe;--accent:#1677ff}
-#cv.blue .cvName{color:#123f6d}
-#cv.blue .photoCircle{border-radius:28px;border-color:#7db8ff}
-#cv.blue .nameBox{border-bottom:7px solid #1677ff}
-#cv.blue .sideSection h2{color:#9fd0ff}
-#cv.blue .mainSection h2{color:#123f6d;background:#eef6ff;padding:9px 12px;border-radius:8px}
-#cv.blue .mainSection h2:before{content:"●";font-size:13px}
-#cv.blue .cvItem{border-left:3px solid #b9d9ff;padding-left:14px}
-#cv.rtl.blue .cvItem{border-left:0;border-right:3px solid #b9d9ff;padding-left:0;padding-right:14px}
-
-@media(max-width:1000px){.layout{grid-template-columns:1fr}}
-@media print{
- body{background:#fff;padding:0}
- body *{visibility:hidden}
- #cv,#cv *{visibility:visible}
- #cv{position:absolute;top:0;left:0;width:210mm;height:297mm;min-height:297mm;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- @page{size:A4;margin:0}
+#editor{display:none;padding:16px;max-width:900px;margin:auto}
+.editorTop{display:flex;align-items:center;gap:12px}
+.back{border:0;background:#fff;border-radius:12px;padding:12px 16px;font-size:20px;cursor:pointer}
+#docName{flex:1;padding:14px;border:2px solid #e3eeee;border-radius:12px;font-size:17px}
+.previewBox{background:#222;border-radius:20px;padding:14px;margin:16px 0;text-align:center}
+#preview{max-width:100%;max-height:68vh;border-radius:8px;background:#fff}
+.pages{display:flex;gap:10px;overflow:auto;padding:5px 0 14px}
+.pageThumb{width:72px;height:92px;object-fit:cover;border-radius:9px;border:3px solid transparent;cursor:pointer;background:#fff}
+.pageThumb.active{border-color:#00a99a}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.actions button,.wideBtn{border:0;border-radius:14px;padding:15px 6px;background:#fff;font-size:15px;font-weight:bold;cursor:pointer;box-shadow:0 4px 14px #0000000d}
+.actions button.active{background:#00a99a;color:#fff}
+.wideBtn{width:100%;margin-top:12px;background:#00a99a;color:#fff;font-size:17px}
+.secondary{background:#e8c7b8!important;color:#17333d!important}
+#ocrText{width:100%;min-height:150px;margin-top:14px;padding:15px;border:2px solid #e3eeee;border-radius:14px;font-size:16px;display:none}
+#message{font-weight:bold;line-height:1.7}
+@media(max-width:520px){
+ .toolIcon{width:66px;height:66px;font-size:31px}
+ .tool p{font-size:14px}
+ .actions{grid-template-columns:repeat(2,1fr)}
 }
 </style>
 </head>
 <body>
-<div class="box">
-<h1 id="pageTitle"></h1>
 
-<div class="layout">
-<div>
-
-<div class="card">
-<h2 id="languageTitle"></h2>
-<div class="languages">
-<button class="languageBtn" data-lang="ar" onclick="setLanguage('ar')">🇲🇦 العربية</button>
-<button class="languageBtn" data-lang="fr" onclick="setLanguage('fr')">🇫🇷 Français</button>
-<button class="languageBtn" data-lang="de" onclick="setLanguage('de')">🇩🇪 Deutsch</button>
-<button class="languageBtn" data-lang="es" onclick="setLanguage('es')">🇪🇸 Español</button>
-</div>
+<div id="home">
+<div class="top">
+<div class="searchRow">
+<div class="search">🔍 <input id="search" placeholder="Rechercher" oninput="renderDocs()"></div>
+<div class="iconBtn">☁️</div>
+<div class="iconBtn">👑</div>
 </div>
 
-<div class="card">
-<h2 id="translateTitle"></h2>
-<label id="sourceLabel"></label>
-<select id="sourceLanguage">
-<option value="ar">🇲🇦 العربية</option>
-<option value="fr">🇫🇷 Français</option>
-<option value="de">🇩🇪 Deutsch</option>
-<option value="es">🇪🇸 Español</option>
-<option value="en">🇬🇧 English</option>
-</select>
-<p id="translateHelp"></p>
-<button id="translateBtn" onclick="translateInformation()"></button>
-<p id="translateMessage" class="message"></p>
+<div class="tools">
+<div class="tool" onclick="startScan()">
+<div class="toolIcon">▣</div><p>Scan</p>
 </div>
-
-<div class="card">
-<h2 id="templateTitle"></h2>
-<div class="templates">
-<button class="templateBtn tClassic" data-template="classic" onclick="setTemplate('classic')">Classic</button>
-<button class="templateBtn tDark" data-template="dark" onclick="setTemplate('dark')">Dark Pro</button>
-<button class="templateBtn tMinimal" data-template="minimal" onclick="setTemplate('minimal')">Minimal</button>
-<button class="templateBtn tBlue" data-template="blue" onclick="setTemplate('blue')">Modern Blue</button>
+<div class="tool" onclick="startScan()">
+<div class="toolIcon">📕</div><p>Outils PDF</p>
+</div>
+<div class="tool" onclick="importImages()">
+<div class="toolIcon">🖼️</div><p>Importer des images</p>
+</div>
+<div class="tool" onclick="importImages()">
+<div class="toolIcon">📁</div><p>Importer des fichiers</p>
+</div>
+<div class="tool" onclick="startScan('Carte identité')">
+<div class="toolIcon">🪪</div><p>Cartes d'identité</p>
+</div>
+<div class="tool" onclick="startScan('Texte OCR')">
+<div class="toolIcon">𝐓</div><p>Extraire Tx.</p>
+</div>
+<div class="tool" onclick="alert('Solver AI غادي نزيدوه في نسخة أخرى')">
+<div class="toolIcon">✨</div><p>Solver AI</p>
+</div>
+<div class="tool" onclick="window.scrollTo(0,document.body.scrollHeight)">
+<div class="toolIcon">▦</div><p>Tout</p>
+</div>
 </div>
 </div>
 
-<div class="card">
-<h2 id="infoTitle"></h2>
-<label id="photoLabel"></label>
-<input id="photo" type="file" accept="image/*">
-<input id="name">
-<input id="job">
-<textarea id="profile"></textarea>
-<input id="phone">
-<input id="email">
-<input id="address">
+<div class="section">
+<div class="sectionHead">
+<h2>Récents</h2>
+<span>Tout afficher ›</span>
+</div>
+<div id="docs"></div>
 </div>
 
-<div class="card">
-<h2 id="educationTitle"></h2>
-<div id="educationForm"></div>
-<button id="addEducationBtn" onclick="addEducation()"></button>
-</div>
+<button class="fab" onclick="startScan()">📷</button>
 
-<div class="card">
-<h2 id="experienceTitle"></h2>
-<div id="experienceForm"></div>
-<button id="addExperienceBtn" onclick="addExperience()"></button>
-</div>
-
-<div class="card">
-<h2 id="skillsTitle"></h2>
-<label id="languagesLabel"></label>
-<textarea id="languages"></textarea>
-<label id="computerLabel"></label>
-<textarea id="computerSkills"></textarea>
-<label id="otherSkillsLabel"></label>
-<textarea id="skills"></textarea>
-</div>
-
-<div class="card">
-<button id="downloadBtn" onclick="window.print()"></button>
-<button id="exampleBtn" class="secondary" onclick="fillExample()"></button>
-<button id="clearBtn" class="danger" onclick="clearCV()"></button>
-</div>
-
-</div>
-
-<div class="cvWrap">
-<div id="cv">
-<div class="photoBox">
-<div class="photoCircle">
-<span id="photoText">PHOTO</span>
-<img id="previewPhoto" alt="">
+<div class="bottom">
+<div class="active"><b>⌂</b>Accueil</div>
+<div onclick="window.scrollTo(0,500)"><b>▤</b>Fichiers</div>
+<div onclick="window.scrollTo(0,0)"><b>▦</b>Outils</div>
+<div><b>👤</b>Moi</div>
 </div>
 </div>
 
-<div class="nameBox">
-<div class="cvName" id="previewName"></div>
-<div class="cvJob" id="previewJob"></div>
+<div id="editor">
+<div class="editorTop">
+<button class="back" onclick="goHome()">←</button>
+<input id="docName" placeholder="Nom du document">
 </div>
 
-<aside class="sidebar">
-<div class="sideSection">
-<h2 id="cvProfileTitle"></h2>
-<p id="previewProfile"></p>
-</div>
-<div class="sideSection">
-<h2 id="cvContactTitle"></h2>
-<div class="contactLine" id="previewPhone"></div>
-<div class="contactLine" id="previewEmail"></div>
-<div class="contactLine" id="previewAddress"></div>
-</div>
-<div class="sideSection">
-<h2 id="cvSkillsTitle"></h2>
-<div id="previewSkills"></div>
-</div>
-</aside>
-
-<main class="main">
-<div class="mainSection">
-<h2 id="cvEducationTitle"></h2>
-<div id="previewEducation"></div>
-</div>
-<div class="mainSection">
-<h2 id="cvLanguageTitle"></h2>
-<div id="previewLanguages"></div>
-</div>
-<div class="mainSection">
-<h2 id="cvComputerTitle"></h2>
-<div id="previewComputerSkills"></div>
-</div>
-<div class="mainSection">
-<h2 id="cvExperienceTitle"></h2>
-<div id="previewExperience"></div>
-</div>
-</main>
-</div>
+<div class="previewBox">
+<img id="preview" alt="">
 </div>
 
+<div class="pages" id="pages"></div>
+
+<div class="actions">
+<button data-filter="original" onclick="setFilter('original')">Original</button>
+<button data-filter="magic" onclick="setFilter('magic')">✨ Magic</button>
+<button data-filter="gray" onclick="setFilter('gray')">Gris</button>
+<button data-filter="bw" onclick="setFilter('bw')">Noir/Blanc</button>
+<button onclick="rotatePage()">↻ Tourner</button>
+<button onclick="addPage()">➕ Page</button>
+<button onclick="deletePage()">🗑️ Supprimer</button>
+<button onclick="extractText()">𝐓 OCR</button>
 </div>
+
+<textarea id="ocrText" placeholder="النص المستخرج غادي يبان هنا"></textarea>
+<p id="message"></p>
+
+<button class="wideBtn" onclick="saveDocument()">💾 Enregistrer</button>
+<button class="wideBtn secondary" onclick="downloadPDF()">📕 Télécharger PDF</button>
+<button class="wideBtn secondary" onclick="sharePDF()">📤 Partager</button>
 </div>
+
+<input id="cameraInput" type="file" accept="image/*" capture="environment" multiple hidden>
+<input id="galleryInput" type="file" accept="image/*" multiple hidden>
 
 <script>
 const $=id=>document.getElementById(id);
+let documents=JSON.parse(localStorage.getItem("scanProDocs")||"[]");
+let currentDoc=null;
+let currentPage=0;
+let currentFilter="magic";
+let addMode=false;
 
-const translations={
-ar:{
- dir:"rtl",title:"📄 صانع CV احترافي",language:"🌍 لغة الصفحة",
- translate:"🌐 ترجمة المعلومات",source:"المعلومات مكتوبة بأي لغة؟",
- translateHelp:"اختار لغة الصفحة من الفوق، ومن بعد اضغط الترجمة. مثلا المعلومات بالعربية ولغة الصفحة فرنسية، غادي يترجمهم للفرنسية.",
- translateBtn:"🌐 ترجم المعلومات",translating:"⏳ كنترجم المعلومات...",
- translated:"✅ سالات الترجمة",sameLanguage:"⚠️ لغة المعلومات ولغة الصفحة بحال بحال.",
- translateError:"⚠️ ما قدرناش نترجمو. تأكد من الإنترنت وعاود المحاولة.",
- template:"🎨 اختار التصميم",info:"👤 المعلومات",photo:"الصورة الشخصية",
- name:"الاسم الكامل",job:"المهنة أو التخصص",profile:"نبذة قصيرة عليك",
- phone:"رقم الهاتف",email:"البريد الإلكتروني",address:"المدينة والعنوان",
- education:"🎓 الدراسة",experience:"💼 الخبرة",skills:"⭐ المهارات واللغات",
- languagesLabel:"اللغات، كل لغة في سطر",
- computerLabel:"مهارات الحاسوب، كل مهارة في سطر",
- otherSkillsLabel:"مهارات أخرى، كل مهارة في سطر",
- addEducation:"➕ زيد دراسة",addExperience:"➕ زيد خبرة",
- download:"🖨️ تحميل CV PDF",example:"عمر مثال جاهز",clear:"مسح كلشي",
- delete:"حذف",school:"الجامعة أو المعهد",degree:"التخصص أو الشهادة",
- period:"المدة",company:"الشركة أو الجمعية",position:"المنصب",
- duties:"شنو كنتي كتدير؟",confirm:"غادي تمسح CV كامل. متأكد؟",
- cvName:"الاسم الكامل",cvJob:"المهنة",cvProfile:"نبذة مهنية",
- cvContact:"تواصل معي",cvSkills:"المهارات",cvEducation:"الدراسة",
- cvLanguage:"اللغات",cvComputer:"مهارات الحاسوب",cvExperience:"الخبرة المهنية",
- defaultProfile:"كتب نبذة قصيرة عليك."
-},
-fr:{
- dir:"ltr",title:"📄 Créateur de CV professionnel",language:"🌍 Langue de la page",
- translate:"🌐 Traduire les informations",source:"Dans quelle langue sont les informations ?",
- translateHelp:"Choisissez la langue de la page ci-dessus, puis lancez la traduction.",
- translateBtn:"🌐 Traduire les informations",translating:"⏳ Traduction en cours...",
- translated:"✅ Traduction terminée",sameLanguage:"⚠️ Les deux langues sont identiques.",
- translateError:"⚠️ Traduction impossible. Vérifiez Internet et réessayez.",
- template:"🎨 Choisir le modèle",info:"👤 Informations",photo:"Photo personnelle",
- name:"Nom complet",job:"Profession ou spécialité",profile:"Présentation courte",
- phone:"Numéro de téléphone",email:"Adresse e-mail",address:"Ville et adresse",
- education:"🎓 Formation",experience:"💼 Expérience",skills:"⭐ Compétences et langues",
- languagesLabel:"Langues, une par ligne",
- computerLabel:"Compétences informatiques, une par ligne",
- otherSkillsLabel:"Autres compétences, une par ligne",
- addEducation:"➕ Ajouter une formation",addExperience:"➕ Ajouter une expérience",
- download:"🖨️ Télécharger le CV en PDF",example:"Remplir un exemple",clear:"Tout effacer",
- delete:"Supprimer",school:"Université ou institut",degree:"Spécialité ou diplôme",
- period:"Période",company:"Entreprise ou association",position:"Poste",
- duties:"Quelles étaient vos tâches ?",confirm:"Tout le CV sera effacé. Confirmer ?",
- cvName:"VOTRE NOM",cvJob:"Votre profession",cvProfile:"Profil",
- cvContact:"Contact",cvSkills:"Compétences",cvEducation:"Formation",
- cvLanguage:"Langues",cvComputer:"Informatique",cvExperience:"Expérience professionnelle",
- defaultProfile:"Écrivez une courte présentation."
-},
-de:{
- dir:"ltr",title:"📄 Professioneller Lebenslauf-Ersteller",language:"🌍 Seitensprache",
- translate:"🌐 Informationen übersetzen",source:"In welcher Sprache sind die Informationen?",
- translateHelp:"Wählen Sie oben die Seitensprache und starten Sie dann die Übersetzung.",
- translateBtn:"🌐 Informationen übersetzen",translating:"⏳ Übersetzung läuft...",
- translated:"✅ Übersetzung abgeschlossen",sameLanguage:"⚠️ Beide Sprachen sind gleich.",
- translateError:"⚠️ Übersetzung nicht möglich. Prüfen Sie die Internetverbindung.",
- template:"🎨 Design auswählen",info:"👤 Informationen",photo:"Persönliches Foto",
- name:"Vollständiger Name",job:"Beruf oder Fachgebiet",profile:"Kurzes Profil",
- phone:"Telefonnummer",email:"E-Mail-Adresse",address:"Stadt und Adresse",
- education:"🎓 Ausbildung",experience:"💼 Berufserfahrung",skills:"⭐ Fähigkeiten und Sprachen",
- languagesLabel:"Sprachen, eine pro Zeile",
- computerLabel:"Computerkenntnisse, eine pro Zeile",
- otherSkillsLabel:"Weitere Fähigkeiten, eine pro Zeile",
- addEducation:"➕ Ausbildung hinzufügen",addExperience:"➕ Erfahrung hinzufügen",
- download:"🖨️ Lebenslauf als PDF herunterladen",example:"Beispiel ausfüllen",clear:"Alles löschen",
- delete:"Löschen",school:"Universität oder Institut",degree:"Fachgebiet oder Abschluss",
- period:"Zeitraum",company:"Unternehmen oder Verein",position:"Position",
- duties:"Was waren Ihre Aufgaben?",confirm:"Der gesamte Lebenslauf wird gelöscht. Sicher?",
- cvName:"IHR NAME",cvJob:"Ihr Beruf",cvProfile:"Profil",
- cvContact:"Kontakt",cvSkills:"Fähigkeiten",cvEducation:"Ausbildung",
- cvLanguage:"Sprachen",cvComputer:"Computerkenntnisse",cvExperience:"Berufserfahrung",
- defaultProfile:"Schreiben Sie ein kurzes Profil."
-},
-es:{
- dir:"ltr",title:"📄 Creador de CV profesional",language:"🌍 Idioma de la página",
- translate:"🌐 Traducir la información",source:"¿En qué idioma está la información?",
- translateHelp:"Elige el idioma de la página arriba y después inicia la traducción.",
- translateBtn:"🌐 Traducir la información",translating:"⏳ Traduciendo...",
- translated:"✅ Traducción terminada",sameLanguage:"⚠️ Los dos idiomas son iguales.",
- translateError:"⚠️ No se pudo traducir. Comprueba Internet e inténtalo otra vez.",
- template:"🎨 Elegir diseño",info:"👤 Información",photo:"Foto personal",
- name:"Nombre completo",job:"Profesión o especialidad",profile:"Perfil breve",
- phone:"Número de teléfono",email:"Correo electrónico",address:"Ciudad y dirección",
- education:"🎓 Educación",experience:"💼 Experiencia",skills:"⭐ Habilidades e idiomas",
- languagesLabel:"Idiomas, uno por línea",
- computerLabel:"Habilidades informáticas, una por línea",
- otherSkillsLabel:"Otras habilidades, una por línea",
- addEducation:"➕ Añadir educación",addExperience:"➕ Añadir experiencia",
- download:"🖨️ Descargar CV en PDF",example:"Rellenar ejemplo",clear:"Borrar todo",
- delete:"Eliminar",school:"Universidad o instituto",degree:"Especialidad o título",
- period:"Periodo",company:"Empresa o asociación",position:"Puesto",
- duties:"¿Cuáles eran tus tareas?",confirm:"Se borrará todo el CV. ¿Seguro?",
- cvName:"TU NOMBRE",cvJob:"Tu profesión",cvProfile:"Perfil",
- cvContact:"Contacto",cvSkills:"Habilidades",cvEducation:"Educación",
- cvLanguage:"Idiomas",cvComputer:"Informática",cvExperience:"Experiencia laboral",
- defaultProfile:"Escribe un perfil breve."
+function saveDocs(){
+ try{
+  localStorage.setItem("scanProDocs",JSON.stringify(documents));
+  return true;
+ }catch(e){
+  alert("الذاكرة عامرة. مسح شي وثائق قديمة أو نقص عدد الصفحات.");
+  return false;
+ }
 }
-};
-
-let data=JSON.parse(localStorage.getItem("proCvData")||"null")||{
- name:"",job:"",profile:"",phone:"",email:"",address:"",
- languages:"",computerSkills:"",skills:"",photo:"",
- template:"classic",language:"ar",
- educations:[{title:"",school:"",date:""}],
- experiences:[{title:"",company:"",date:"",desc:""}]
-};
-if(!data.template)data.template="classic";
-if(!data.language)data.language="ar";
-
-function t(){return translations[data.language]}
-function save(){try{localStorage.setItem("proCvData",JSON.stringify(data))}catch(e){}}
-function esc(v){
- return String(v||"")
- .replaceAll("&","&amp;").replaceAll("<","&lt;")
- .replaceAll(">","&gt;").replaceAll('"',"&quot;");
+function esc(text){
+ return String(text||"").replaceAll("&","&amp;")
+ .replaceAll("<","&lt;").replaceAll(">","&gt;")
+ .replaceAll('"',"&quot;");
 }
-function lines(v){
- return String(v||"").split("\n").map(x=>x.trim()).filter(Boolean)
- .map(x=>'<div class="listLine">'+esc(x)+"</div>").join("");
-}
-
-function setLanguage(lang){data.language=lang;save();render()}
-function setTemplate(name){data.template=name;save();renderPreview()}
-function updateField(f,v){data[f]=v;save();renderPreview()}
-function addEducation(){data.educations.push({title:"",school:"",date:""});save();render()}
-function removeEducation(i){data.educations.splice(i,1);save();render()}
-function updateEducation(i,f,v){data.educations[i][f]=v;save();renderPreview()}
-function addExperience(){data.experiences.push({title:"",company:"",date:"",desc:""});save();render()}
-function removeExperience(i){data.experiences.splice(i,1);save();render()}
-function updateExperience(i,f,v){data.experiences[i][f]=v;save();renderPreview()}
-
-function applyLanguage(){
- const x=t();
- document.documentElement.lang=data.language;
- document.documentElement.dir=x.dir;
- document.title=x.title.replace("📄 ","");
-
- $("pageTitle").textContent=x.title;
- $("languageTitle").textContent=x.language;
- $("translateTitle").textContent=x.translate;
- $("sourceLabel").textContent=x.source;
- $("translateHelp").textContent=x.translateHelp;
- $("translateBtn").textContent=x.translateBtn;
- $("templateTitle").textContent=x.template;
- $("infoTitle").textContent=x.info;
- $("photoLabel").textContent=x.photo;
- $("educationTitle").textContent=x.education;
- $("experienceTitle").textContent=x.experience;
- $("skillsTitle").textContent=x.skills;
- $("languagesLabel").textContent=x.languagesLabel;
- $("computerLabel").textContent=x.computerLabel;
- $("otherSkillsLabel").textContent=x.otherSkillsLabel;
- $("addEducationBtn").textContent=x.addEducation;
- $("addExperienceBtn").textContent=x.addExperience;
- $("downloadBtn").textContent=x.download;
- $("exampleBtn").textContent=x.example;
- $("clearBtn").textContent=x.clear;
-
- $("name").placeholder=x.name;
- $("job").placeholder=x.job;
- $("profile").placeholder=x.profile;
- $("phone").placeholder=x.phone;
- $("email").placeholder=x.email;
- $("address").placeholder=x.address;
-
- $("cvProfileTitle").textContent=x.cvProfile;
- $("cvContactTitle").textContent=x.cvContact;
- $("cvSkillsTitle").textContent=x.cvSkills;
- $("cvEducationTitle").textContent=x.cvEducation;
- $("cvLanguageTitle").textContent=x.cvLanguage;
- $("cvComputerTitle").textContent=x.cvComputer;
- $("cvExperienceTitle").textContent=x.cvExperience;
-
- document.querySelectorAll(".languageBtn").forEach(btn=>{
-  btn.classList.toggle("active",btn.dataset.lang===data.language);
+function formatDate(time){
+ return new Date(time).toLocaleString("fr-FR",{
+  day:"2-digit",month:"2-digit",year:"numeric",
+  hour:"2-digit",minute:"2-digit"
  });
 }
+function renderDocs(){
+ const query=$("search").value.toLowerCase();
+ const list=documents.filter(doc=>doc.name.toLowerCase().includes(query));
 
-function renderForms(){
- const x=t();
- ["name","job","profile","phone","email","address","languages","computerSkills","skills"]
- .forEach(f=>{$(f).value=data[f]||""});
-
- $("educationForm").innerHTML=data.educations.map((v,i)=>`
- <div class="item">
- <input placeholder="${esc(x.school)}" value="${esc(v.school)}"
- oninput="updateEducation(${i},'school',this.value)">
- <input placeholder="${esc(x.degree)}" value="${esc(v.title)}"
- oninput="updateEducation(${i},'title',this.value)">
- <input placeholder="${esc(x.period)}" value="${esc(v.date)}"
- oninput="updateEducation(${i},'date',this.value)">
- <button class="danger small" onclick="removeEducation(${i})">${esc(x.delete)}</button>
- </div>`).join("");
-
- $("experienceForm").innerHTML=data.experiences.map((v,i)=>`
- <div class="item">
- <input placeholder="${esc(x.company)}" value="${esc(v.company)}"
- oninput="updateExperience(${i},'company',this.value)">
- <input placeholder="${esc(x.position)}" value="${esc(v.title)}"
- oninput="updateExperience(${i},'title',this.value)">
- <input placeholder="${esc(x.period)}" value="${esc(v.date)}"
- oninput="updateExperience(${i},'date',this.value)">
- <textarea placeholder="${esc(x.duties)}"
- oninput="updateExperience(${i},'desc',this.value)">${esc(v.desc)}</textarea>
- <button class="danger small" onclick="removeExperience(${i})">${esc(x.delete)}</button>
- </div>`).join("");
-}
-
-function renderPreview(){
- const x=t();
- $("cv").className=
-  (data.template==="classic"?"":data.template)+
-  (data.language==="ar"?" rtl":"");
-
- document.querySelectorAll(".templateBtn").forEach(btn=>{
-  btn.classList.toggle("active",btn.dataset.template===data.template);
- });
-
- $("previewName").textContent=data.name||x.cvName;
- $("previewJob").textContent=data.job||x.cvJob;
- $("previewProfile").textContent=data.profile||x.defaultProfile;
- $("previewPhone").textContent=data.phone?"☎ "+data.phone:"";
- $("previewEmail").textContent=data.email?"✉ "+data.email:"";
- $("previewAddress").textContent=data.address?"⌂ "+data.address:"";
- $("previewSkills").innerHTML=lines(data.skills);
- $("previewLanguages").innerHTML=lines(data.languages);
- $("previewComputerSkills").innerHTML=lines(data.computerSkills);
-
- $("previewEducation").innerHTML=data.educations
- .filter(v=>v.school||v.title).map(v=>`
- <div class="cvItem">
- <b>${esc(v.school)}</b>
- <div>${esc(v.title)}</div>
- <div>${esc(v.date)}</div>
- </div>`).join("");
-
- $("previewExperience").innerHTML=data.experiences
- .filter(v=>v.company||v.title).map(v=>`
- <div class="cvItem">
- <b>${esc(v.company)}</b>
- <div>${esc(v.title)}</div>
- <div>${esc(v.date)}</div>
- <p>${esc(v.desc)}</p>
- </div>`).join("");
-
- if(data.photo){
-  $("previewPhoto").src=data.photo;
-  $("previewPhoto").style.display="block";
-  $("photoText").style.display="none";
- }else{
-  $("previewPhoto").style.display="none";
-  $("photoText").style.display="block";
- }
-}
-
-function render(){
- applyLanguage();
- renderForms();
- renderPreview();
-}
-
-async function translatePart(text,source,target){
- const url=
-  "https://api.mymemory.translated.net/get?q="+
-  encodeURIComponent(text)+
-  "&langpair="+source+"|"+target;
-
- const response=await fetch(url);
- if(!response.ok)throw new Error("Translation failed");
-
- const result=await response.json();
- if(!result.responseData||!result.responseData.translatedText){
-  throw new Error("Translation failed");
- }
- return result.responseData.translatedText;
-}
-
-async function translateText(text,source,target){
- if(!text||!text.trim()||source===target)return text;
-
- const linesToTranslate=text.split("\n");
- const translatedLines=[];
-
- for(const line of linesToTranslate){
-  if(!line.trim()){
-   translatedLines.push("");
-   continue;
-  }
-
-  const chunks=[];
-  let remaining=line;
-
-  while(remaining.length>450){
-   let cut=remaining.lastIndexOf(" ",450);
-   if(cut<200)cut=450;
-   chunks.push(remaining.slice(0,cut));
-   remaining=remaining.slice(cut).trim();
-  }
-  if(remaining)chunks.push(remaining);
-
-  const translatedChunks=[];
-  for(const chunk of chunks){
-   translatedChunks.push(await translatePart(chunk,source,target));
-  }
-  translatedLines.push(translatedChunks.join(" "));
- }
-
- return translatedLines.join("\n");
-}
-
-async function translateInformation(){
- const source=$("sourceLanguage").value;
- const target=data.language;
- const button=$("translateBtn");
- const message=$("translateMessage");
-
- if(source===target){
-  message.textContent=t().sameLanguage;
+ if(!list.length){
+  $("docs").innerHTML=
+   '<div class="empty">📄<br>ما كاينة حتى وثيقة دابا<br>اضغط على الكاميرا وبدا Scan</div>';
   return;
  }
 
- button.disabled=true;
- button.textContent=t().translating;
- message.textContent="";
+ $("docs").innerHTML=list.map(doc=>`
+ <div class="doc" onclick="openDocument('${doc.id}')">
+  <img class="thumb" src="${doc.pages[0]}" alt="">
+  <div class="docInfo">
+   <div class="docName">${esc(doc.name)}</div>
+   <div class="docMeta">${formatDate(doc.created)} | ▤ ${doc.pages.length}</div>
+  </div>
+  <button class="delete" onclick="event.stopPropagation();deleteDocument('${doc.id}')">🗑️</button>
+ </div>`).join("");
+}
+function deleteDocument(id){
+ if(!confirm("تمسح هاد الوثيقة؟"))return;
+ documents=documents.filter(doc=>doc.id!==id);
+ saveDocs();renderDocs();
+}
+function createDocument(name){
+ currentDoc={
+  id:Date.now().toString(),
+  name:name||"Scan "+new Date().toLocaleDateString("fr-FR"),
+  created:Date.now(),
+  pages:[]
+ };
+ currentPage=0;
+}
+function startScan(name){
+ createDocument(name);
+ addMode=false;
+ $("cameraInput").click();
+}
+function importImages(){
+ createDocument("Document importé");
+ addMode=false;
+ $("galleryInput").click();
+}
+function addPage(){
+ addMode=true;
+ $("cameraInput").click();
+}
+async function handleFiles(files){
+ if(!files.length)return;
+ $("message").textContent="⏳ كنجهز الصور...";
 
- try{
-  data.job=await translateText(data.job,source,target);
-  data.profile=await translateText(data.profile,source,target);
-  data.address=await translateText(data.address,source,target);
-  data.languages=await translateText(data.languages,source,target);
-  data.computerSkills=await translateText(data.computerSkills,source,target);
-  data.skills=await translateText(data.skills,source,target);
-
-  for(const education of data.educations){
-   education.school=await translateText(education.school,source,target);
-   education.title=await translateText(education.title,source,target);
-  }
-
-  for(const experience of data.experiences){
-   experience.company=await translateText(experience.company,source,target);
-   experience.title=await translateText(experience.title,source,target);
-   experience.desc=await translateText(experience.desc,source,target);
-  }
-
-  save();
-  render();
-  $("sourceLanguage").value=target;
-  message.textContent=t().translated;
- }catch(error){
-  message.textContent=t().translateError;
+ for(const file of files){
+  const image=await loadImage(file);
+  const processed=processImage(image,currentFilter,0);
+  currentDoc.pages.push(processed);
  }
 
- button.disabled=false;
- button.textContent=t().translateBtn;
+ currentPage=currentDoc.pages.length-files.length;
+ showEditor();
+ $("message").textContent="✅ تزادت الصفحة";
+}
+function loadImage(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>{
+   const img=new Image();
+   img.onload=()=>resolve(img);
+   img.onerror=reject;
+   img.src=reader.result;
+  };
+  reader.onerror=reject;
+  reader.readAsDataURL(file);
+ });
+}
+function processImage(img,filter,rotation){
+ const maxSize=1600;
+ let width=img.naturalWidth;
+ let height=img.naturalHeight;
+ const scale=Math.min(1,maxSize/Math.max(width,height));
+ width=Math.round(width*scale);
+ height=Math.round(height*scale);
+
+ const canvas=document.createElement("canvas");
+ const rotated=rotation%180!==0;
+ canvas.width=rotated?height:width;
+ canvas.height=rotated?width:height;
+
+ const ctx=canvas.getContext("2d");
+ ctx.fillStyle="#fff";
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.translate(canvas.width/2,canvas.height/2);
+ ctx.rotate(rotation*Math.PI/180);
+
+ if(filter==="magic")ctx.filter="contrast(1.35) brightness(1.12) saturate(1.15)";
+ if(filter==="gray")ctx.filter="grayscale(1) contrast(1.25) brightness(1.08)";
+ if(filter==="bw")ctx.filter="grayscale(1) contrast(1.8) brightness(1.18)";
+
+ ctx.drawImage(img,-width/2,-height/2,width,height);
+ return canvas.toDataURL("image/jpeg",.88);
+}
+async function reprocessCurrentPage(){
+ const img=new Image();
+ img.src=currentDoc.pages[currentPage];
+ await img.decode();
+ currentDoc.pages[currentPage]=processImage(img,currentFilter,0);
+ showEditor(false);
+}
+function setFilter(filter){
+ currentFilter=filter;
+ reprocessCurrentPage();
+}
+async function rotatePage(){
+ const img=new Image();
+ img.src=currentDoc.pages[currentPage];
+ await img.decode();
+ currentDoc.pages[currentPage]=processImage(img,"original",90);
+ showEditor(false);
+}
+function deletePage(){
+ if(currentDoc.pages.length===1){
+  alert("خاص تبقى صفحة وحدة على الأقل");
+  return;
+ }
+ currentDoc.pages.splice(currentPage,1);
+ currentPage=Math.max(0,currentPage-1);
+ showEditor(false);
+}
+function showEditor(resetName=true){
+ $("home").style.display="none";
+ $("editor").style.display="block";
+ if(resetName)$("docName").value=currentDoc.name;
+ $("preview").src=currentDoc.pages[currentPage];
+
+ $("pages").innerHTML=currentDoc.pages.map((page,index)=>`
+ <img class="pageThumb ${index===currentPage?"active":""}"
+ src="${page}" onclick="selectPage(${index})">`).join("");
+
+ document.querySelectorAll("[data-filter]").forEach(btn=>{
+  btn.classList.toggle("active",btn.dataset.filter===currentFilter);
+ });
+ window.scrollTo(0,0);
+}
+function selectPage(index){
+ currentPage=index;
+ showEditor(false);
+}
+function openDocument(id){
+ const doc=documents.find(x=>x.id===id);
+ if(!doc)return;
+ currentDoc=JSON.parse(JSON.stringify(doc));
+ currentPage=0;
+ showEditor();
+}
+function goHome(){
+ $("editor").style.display="none";
+ $("home").style.display="block";
+ renderDocs();
+}
+function saveDocument(){
+ currentDoc.name=$("docName").value.trim()||"Document sans nom";
+ const index=documents.findIndex(doc=>doc.id===currentDoc.id);
+ if(index>=0)documents[index]=JSON.parse(JSON.stringify(currentDoc));
+ else documents.unshift(JSON.parse(JSON.stringify(currentDoc)));
+
+ if(saveDocs()){
+  $("message").textContent="✅ تسجلت الوثيقة في Récents";
+ }
+}
+async function makePDFBlob(){
+ const {jsPDF}=window.jspdf;
+ const pdf=new jsPDF({unit:"mm",format:"a4",orientation:"portrait"});
+
+ for(let i=0;i<currentDoc.pages.length;i++){
+  if(i>0)pdf.addPage();
+  const img=new Image();
+  img.src=currentDoc.pages[i];
+  await img.decode();
+
+  const pageWidth=210,pageHeight=297,margin=8;
+  const ratio=Math.min(
+   (pageWidth-margin*2)/img.naturalWidth,
+   (pageHeight-margin*2)/img.naturalHeight
+  );
+  const width=img.naturalWidth*ratio;
+  const height=img.naturalHeight*ratio;
+  const x=(pageWidth-width)/2;
+  const y=(pageHeight-height)/2;
+
+  pdf.addImage(currentDoc.pages[i],"JPEG",x,y,width,height);
+ }
+ return pdf.output("blob");
+}
+async function downloadPDF(){
+ currentDoc.name=$("docName").value.trim()||"document";
+ $("message").textContent="⏳ كنصايب PDF...";
+ const blob=await makePDFBlob();
+ const link=document.createElement("a");
+ link.href=URL.createObjectURL(blob);
+ link.download=currentDoc.name+".pdf";
+ link.click();
+ URL.revokeObjectURL(link.href);
+ $("message").textContent="✅ تحمل PDF";
+}
+async function sharePDF(){
+ currentDoc.name=$("docName").value.trim()||"document";
+ const blob=await makePDFBlob();
+ const file=new File([blob],currentDoc.name+".pdf",{type:"application/pdf"});
+
+ if(navigator.canShare&&navigator.canShare({files:[file]})){
+  await navigator.share({title:currentDoc.name,files:[file]});
+ }else{
+  downloadPDF();
+ }
+}
+async function extractText(){
+ $("ocrText").style.display="block";
+ $("ocrText").value="";
+ $("message").textContent="⏳ كنستخرج النص... هاد العملية تقدر تطول شوية";
+
+ try{
+  const result=await Tesseract.recognize(
+   currentDoc.pages[currentPage],
+   "ara+fra+eng"
+  );
+  $("ocrText").value=result.data.text;
+  $("message").textContent="✅ سالا استخراج النص";
+ }catch(e){
+  $("message").textContent="⚠️ ما قدرناش نستخرجو النص. تأكد من الإنترنت.";
+ }
 }
 
-function fillExample(){
- const oldPhoto=data.photo;
- const oldTemplate=data.template;
- const oldLanguage=data.language;
-
- data={
-  name:"Olivia Wilson",
-  job:"Student",
-  profile:"Business Administration student. I consider myself a responsible and orderly person. I am looking forward to my first work experience.",
-  phone:"(123) 456-7890",
-  email:"hello@reallygreatsite.com",
-  address:"123 Anywhere St., Any city",
-  languages:"English\nSpanish",
-  computerSkills:"Word\nExcel\nPowerPoint",
-  skills:"Responsible\nOrganized\nTeamwork",
-  photo:oldPhoto,
-  template:oldTemplate,
-  language:oldLanguage,
-  educations:[
-   {school:"Milemora University",title:"Business Administration",date:""},
-   {school:"Brayershire College",title:"",date:"2017-2021"}
-  ],
-  experiences:[
-   {company:"Velveral Foods Inc",title:"Volunteer",date:"",
-   desc:"Participation in collections for low-income schools."}
-  ]
- };
-
- save();
- render();
- $("sourceLanguage").value="en";
-}
-
-function clearCV(){
- if(!confirm(t().confirm))return;
- localStorage.removeItem("proCvData");
- location.reload();
-}
-
-["name","job","profile","phone","email","address","languages","computerSkills","skills"]
-.forEach(f=>{
- $(f).addEventListener("input",e=>updateField(f,e.target.value));
+$("cameraInput").addEventListener("change",e=>{
+ handleFiles([...e.target.files]);
+ e.target.value="";
+});
+$("galleryInput").addEventListener("change",e=>{
+ handleFiles([...e.target.files]);
+ e.target.value="";
 });
 
-$("photo").addEventListener("change",e=>{
- const file=e.target.files[0];
- if(!file)return;
-
- const reader=new FileReader();
- reader.onload=()=>{
-  data.photo=reader.result;
-  save();
-  renderPreview();
- };
- reader.readAsDataURL(file);
-});
-
-render();
+renderDocs();
 </script>
 </body>
 </html>
