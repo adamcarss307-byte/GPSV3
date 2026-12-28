@@ -9,10 +9,11 @@
 body{margin:0;background:#07182b;color:#fff;overflow:hidden}
 #gameBox{position:relative;width:100vw;height:100dvh}
 canvas{display:block;width:100%;height:100%}
-.hud{position:absolute;top:10px;right:10px;left:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;z-index:4}
-.badge{background:#0008;border:2px solid #fff5;border-radius:14px;padding:9px 13px;font-weight:bold}
+.hud{position:absolute;top:10px;right:10px;left:10px;display:flex;justify-content:space-between;gap:6px;z-index:4}
+.badge{background:#0008;border:2px solid #fff5;border-radius:14px;padding:8px 11px;font-weight:bold;font-size:15px;color:#fff}
+button.badge{cursor:pointer}
 .screen{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#04101fd9;z-index:10;padding:14px}
-.panel{width:min(560px,100%);max-height:96dvh;overflow:auto;text-align:center;background:#102d47;border:3px solid #ffd84d;border-radius:26px;padding:24px 20px;box-shadow:0 20px 60px #0009}
+.panel{width:min(580px,100%);max-height:96dvh;overflow:auto;text-align:center;background:#102d47;border:3px solid #ffd84d;border-radius:26px;padding:24px 20px}
 .panel h1{font-size:42px;margin:5px 0;color:#ffd84d}
 .panel p{font-size:17px;line-height:1.7;color:#e7f4ff}
 .choiceTitle{text-align:right;margin:18px 0 9px;font-size:20px}
@@ -20,13 +21,28 @@ canvas{display:block;width:100%;height:100%}
 .choice{border:3px solid #ffffff33;background:#ffffff14;color:#fff;border-radius:16px;padding:11px 3px;font-size:15px;cursor:pointer}
 .choice span{display:block;font-size:33px;margin-bottom:5px}
 .choice.active{border-color:#ffd84d;background:#ffd84d33;transform:scale(1.04)}
-.bigBtn{width:100%;border:0;border-radius:16px;padding:17px;margin-top:16px;background:#ffd84d;color:#17333d;font-size:21px;font-weight:bold;cursor:pointer}
+.stages{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+.stageBtn{border:3px solid #ffffff33;background:#ffffff14;color:#fff;border-radius:16px;padding:14px 2px;font-size:19px;font-weight:bold;cursor:pointer}
+.stageBtn.active{border-color:#ffd84d;background:#ffd84d;color:#17333d}
+.stageBtn.locked{opacity:.38}
+.bigBtn{width:100%;border:0;border-radius:16px;padding:17px;margin-top:13px;background:#ffd84d;color:#17333d;font-size:20px;font-weight:bold;cursor:pointer}
 .secondary{background:#fff}
+.giftBtn{background:#ff5da2;color:#fff}
+.danger{background:#ffe5e5;color:#c62828}
+.settingRow{display:flex;justify-content:space-between;align-items:center;background:#ffffff14;border-radius:15px;padding:15px;margin-top:11px;font-size:18px}
+.toggle{border:0;border-radius:30px;padding:10px 18px;font-weight:bold;background:#35b558;color:#fff;cursor:pointer}
+.toggle.off{background:#777}
 .controls{position:absolute;left:0;right:0;bottom:16px;z-index:6;display:flex;justify-content:space-between;padding:0 18px;pointer-events:none}
 .controlGroup{display:flex;gap:12px;pointer-events:auto}
-.controlBtn{width:72px;height:72px;border-radius:50%;border:3px solid #fff8;background:#0007;color:#fff;font-size:31px;font-weight:bold;touch-action:none;user-select:none;-webkit-user-select:none;pointer-events:auto}
+.controlBtn{width:72px;height:72px;border-radius:50%;border:3px solid #fff8;background:#0007;color:#fff;font-size:31px;font-weight:bold;touch-action:none;user-select:none;pointer-events:auto}
 .controlBtn:active{background:#ffd84d;color:#17333d}
 .jump{width:86px;height:86px;background:#00a99acc}
+#toast{
+ position:absolute;top:72px;left:50%;transform:translateX(-50%);
+ background:#ffd84d;color:#17333d;font-weight:bold;font-size:19px;
+ padding:13px 20px;border-radius:30px;z-index:8;display:none;
+ box-shadow:0 10px 30px #0006;white-space:nowrap;
+}
 @media(min-width:900px){.controls{display:none}}
 </style>
 </head>
@@ -36,17 +52,27 @@ canvas{display:block;width:100%;height:100%}
 <canvas id="game"></canvas>
 
 <div class="hud">
+<button class="badge" onclick="pauseGame()">⏸️</button>
 <div class="badge">❤️ <span id="lives">3</span></div>
+<div class="badge">🏁 <span id="stageHud">1</span></div>
 <div class="badge">⭐ <span id="score">0</span></div>
-<div class="badge">🪙 <span id="coins">0</span>/12</div>
-<div class="badge">⏱️ <span id="time">0</span></div>
+<div class="badge">🪙 <span id="coins">0</span>/<span id="coinsTotal">12</span></div>
+<button class="badge" onclick="useGift()">🎁 <span id="giftCount">0</span></button>
 </div>
+
+<div id="toast"></div>
 
 <div id="startScreen" class="screen">
 <div class="panel">
 <div style="font-size:58px">⭐</div>
 <h1>مغامرة النجوم</h1>
-<p>اجمع العملات، نقز فوق الأعداء، وتفادى الأشواك حتى توصل للعلم.</p>
+<p>اجمع العملات والهدايا، نقز فوق الأعداء، وكمل السطاجات كاملين.</p>
+<p>🪙 بنك العملات: <b id="bankCoins">0</b> &nbsp; 🎁 الهدايا: <b id="menuGiftCount">0</b></p>
+
+<button id="dailyBtn" class="bigBtn giftBtn" onclick="claimDailyGift()">🎁 خود الهدية اليومية</button>
+
+<h3 class="choiceTitle">🏁 السطاجات</h3>
+<div id="stageButtons" class="stages"></div>
 
 <h3 class="choiceTitle">🗺️ اختار الخريطة</h3>
 <div class="choices">
@@ -65,7 +91,39 @@ canvas{display:block;width:100%;height:100%}
 </div>
 
 <p>🏆 أفضل نتيجة: <b id="bestScore">0</b></p>
-<button class="bigBtn" onclick="startGame()">▶️ بدا اللعب</button>
+<button class="bigBtn" onclick="startGame()">▶️ كمل من السطاج <span id="startStageText">1</span></button>
+<button class="bigBtn secondary" onclick="openSettings()">⚙️ الإعدادات</button>
+</div>
+</div>
+
+<div id="pauseScreen" class="screen" style="display:none">
+<div class="panel">
+<div style="font-size:60px">⏸️</div>
+<h1>اللعبة واقفة</h1>
+<p>راك في السطاج <b id="pauseStage">1</b></p>
+<button class="bigBtn" onclick="resumeGame()">▶️ كمل اللعب</button>
+<button class="bigBtn secondary" onclick="restartStage()">🔄 عاود السطاج من الأول</button>
+<button class="bigBtn secondary" onclick="openSettings()">⚙️ الإعدادات</button>
+<button class="bigBtn secondary" onclick="showStart()">🏠 القائمة الرئيسية</button>
+</div>
+</div>
+
+<div id="settingsScreen" class="screen" style="display:none">
+<div class="panel">
+<div style="font-size:56px">⚙️</div>
+<h1>الإعدادات</h1>
+
+<div class="settingRow">
+<span>🔊 الصوت</span>
+<button id="soundToggle" class="toggle" onclick="toggleSetting('sound')"></button>
+</div>
+<div class="settingRow">
+<span>📳 الاهتزاز</span>
+<button id="vibrationToggle" class="toggle" onclick="toggleSetting('vibration')"></button>
+</div>
+
+<button class="bigBtn" onclick="closeSettings()">✅ صافي</button>
+<button class="bigBtn danger" onclick="resetProgress()">🗑️ مسح التقدم والرجوع للسطاج 1</button>
 </div>
 </div>
 
@@ -73,8 +131,10 @@ canvas{display:block;width:100%;height:100%}
 <div class="panel">
 <div id="endIcon" style="font-size:64px">🏆</div>
 <h1 id="endTitle">ربحتي!</h1>
+<div id="stars" style="font-size:42px"></div>
 <p id="endText"></p>
-<button class="bigBtn" onclick="startGame()">🔄 عاود اللعب</button>
+<button id="nextStageBtn" class="bigBtn" onclick="nextStage()">➡️ السطاج اللي بعدو</button>
+<button class="bigBtn secondary" onclick="startGame()">🔄 عاود السطاج</button>
 <button class="bigBtn secondary" onclick="showStart()">🏠 القائمة الرئيسية</button>
 </div>
 </div>
@@ -94,14 +154,22 @@ const ctx=canvas.getContext("2d");
 const $=id=>document.getElementById(id);
 
 let W=0,H=0,groundY=0;
-let playing=false,lastTime=0,startTime=0,cameraX=0;
-let score=0,coinCount=0,lives=3;
+let playing=false,paused=false,lastTime=0,startTime=0,pauseStarted=0,cameraX=0;
+let score=0,coinCount=0,lives=3,combo=0,lastCoinTime=0;
 let keys={left:false,right:false,jump:false};
-let jumpQueued=false;
-let audio=null;
+let jumpQueued=false,audio=null;
+let shield=false,magnetUntil=0,doubleJump=false,jumpsUsed=0;
 
 let selectedMap=localStorage.getItem("selectedMap")||"forest";
 let selectedCharacter=localStorage.getItem("selectedCharacter")||"hero";
+let unlockedStage=+(localStorage.getItem("unlockedStage")||1);
+let selectedStage=Math.min(+(localStorage.getItem("selectedStage")||unlockedStage),unlockedStage);
+let bankCoins=+(localStorage.getItem("bankCoins")||0);
+let inventory=JSON.parse(localStorage.getItem("giftInventory")||'{"shield":1,"magnet":1,"doubleJump":1,"life":0}');
+let settings=JSON.parse(localStorage.getItem("gameSettings")||'{"sound":true,"vibration":true}');
+
+let worldWidth=3600,totalCoins=12,enemySpeed=85;
+let player,platforms,coins,enemies,spikes,giftBoxes;
 
 const mapThemes={
  forest:{sky1:"#65bfff",sky2:"#e4f7ff",hill:"#8fd18b",ground:"#7a4a21",top:"#35b558",sun:"#fff176"},
@@ -109,9 +177,6 @@ const mapThemes={
  snow:{sky1:"#8fd8ff",sky2:"#ffffff",hill:"#dff6ff",ground:"#8aa6b8",top:"#ffffff",sun:"#fff9c4"},
  night:{sky1:"#101638",sky2:"#3b2d6b",hill:"#243b55",ground:"#3b2d4d",top:"#6c5ce7",sun:"#f5f3ce"}
 };
-
-const worldWidth=3600;
-let player,platforms,coins,enemies,spikes;
 
 function resize(){
  W=canvas.width=innerWidth*devicePixelRatio;
@@ -121,116 +186,276 @@ function resize(){
 addEventListener("resize",()=>{resize();if(player)draw()});
 resize();
 function s(v){return v*devicePixelRatio}
-
+function saveProgress(){
+ localStorage.setItem("unlockedStage",unlockedStage);
+ localStorage.setItem("selectedStage",selectedStage);
+ localStorage.setItem("bankCoins",bankCoins);
+ localStorage.setItem("giftInventory",JSON.stringify(inventory));
+ localStorage.setItem("gameSettings",JSON.stringify(settings));
+}
+function giftTotal(){
+ return inventory.shield+inventory.magnet+inventory.doubleJump+inventory.life;
+}
+function toast(text){
+ const box=$("toast");
+ box.textContent=text;
+ box.style.display="block";
+ clearTimeout(box.timer);
+ box.timer=setTimeout(()=>box.style.display="none",2200);
+}
+function renderStageButtons(){
+ $("stageButtons").innerHTML="";
+ for(let i=1;i<=10;i++){
+  const btn=document.createElement("button");
+  btn.className="stageBtn"+(i===selectedStage?" active":"")+(i>unlockedStage?" locked":"");
+  btn.textContent=i>unlockedStage?"🔒":i;
+  btn.onclick=()=>{
+   if(i>unlockedStage)return toast("🔒 كمل السطاج اللي قبلو أولا");
+   selectedStage=i;saveProgress();renderStageButtons();resetLevel();draw();
+  };
+  $("stageButtons").appendChild(btn);
+ }
+ $("startStageText").textContent=selectedStage;
+ $("bankCoins").textContent=bankCoins;
+ $("menuGiftCount").textContent=giftTotal();
+ updateDailyButton();
+}
 function selectMap(map){
- selectedMap=map;
- localStorage.setItem("selectedMap",map);
- document.querySelectorAll(".mapChoice").forEach(btn=>{
-  btn.classList.toggle("active",btn.dataset.map===map);
- });
+ selectedMap=map;localStorage.setItem("selectedMap",map);
+ document.querySelectorAll(".mapChoice").forEach(b=>b.classList.toggle("active",b.dataset.map===map));
  if(player)draw();
 }
 function selectCharacter(character){
- selectedCharacter=character;
- localStorage.setItem("selectedCharacter",character);
- document.querySelectorAll(".charChoice").forEach(btn=>{
-  btn.classList.toggle("active",btn.dataset.char===character);
- });
+ selectedCharacter=character;localStorage.setItem("selectedCharacter",character);
+ document.querySelectorAll(".charChoice").forEach(b=>b.classList.toggle("active",b.dataset.char===character));
  if(player)draw();
+}
+function updateDailyButton(){
+ const today=new Date().toDateString();
+ const claimed=localStorage.getItem("dailyGiftDate")===today;
+ $("dailyBtn").textContent=claimed?"✅ خديتي هدية اليوم":"🎁 خود الهدية اليومية";
+ $("dailyBtn").disabled=claimed;
+ $("dailyBtn").style.opacity=claimed?.55:1;
+}
+function claimDailyGift(){
+ const today=new Date().toDateString();
+ if(localStorage.getItem("dailyGiftDate")===today)return;
+ localStorage.setItem("dailyGiftDate",today);
+ bankCoins+=100;
+ inventory.shield++;inventory.magnet++;inventory.doubleJump++;
+ saveProgress();renderStageButtons();updateHUD();
+ toast("🎁 ربحتي 100 عملة و3 هدايا!");
+ beep(1040,.25);
+}
+function openSettings(){
+ $("settingsScreen").style.display="flex";
+ updateSettingButtons();
+}
+function closeSettings(){
+ $("settingsScreen").style.display="none";
+}
+function updateSettingButtons(){
+ $("soundToggle").textContent=settings.sound?"خدام":"واقف";
+ $("soundToggle").className="toggle"+(settings.sound?"":" off");
+ $("vibrationToggle").textContent=settings.vibration?"خدام":"واقف";
+ $("vibrationToggle").className="toggle"+(settings.vibration?"":" off");
+}
+function toggleSetting(name){
+ settings[name]=!settings[name];
+ saveProgress();updateSettingButtons();
+ if(name==="sound"&&settings.sound)beep(760,.15);
+}
+function resetProgress(){
+ if(!confirm("غادي يتمسح التقدم وترجع للسطاج 1. متأكد؟"))return;
+ unlockedStage=1;selectedStage=1;bankCoins=0;
+ inventory={shield:1,magnet:1,doubleJump:1,life:0};
+ localStorage.removeItem("starAdventureBest");
+ saveProgress();closeSettings();showStart();
 }
 
 function resetLevel(){
- player={x:s(80),y:groundY-s(58),w:s(44),h:s(58),vx:0,vy:0,onGround:false,face:1,invincible:0};
+ const stage=selectedStage;
+ worldWidth=3000+stage*280;
+ totalCoins=10+stage*2;
+ enemySpeed=70+stage*13;
+ shield=false;magnetUntil=0;doubleJump=false;jumpsUsed=0;combo=0;
 
- platforms=[
-  {x:0,y:groundY,w:s(worldWidth),h:s(110),ground:true},
-  {x:s(360),y:groundY-s(115),w:s(180),h:s(24)},
-  {x:s(650),y:groundY-s(205),w:s(180),h:s(24)},
-  {x:s(980),y:groundY-s(130),w:s(220),h:s(24)},
-  {x:s(1370),y:groundY-s(230),w:s(190),h:s(24)},
-  {x:s(1720),y:groundY-s(140),w:s(230),h:s(24)},
-  {x:s(2110),y:groundY-s(245),w:s(190),h:s(24)},
-  {x:s(2450),y:groundY-s(150),w:s(220),h:s(24)},
-  {x:s(2830),y:groundY-s(235),w:s(200),h:s(24)},
-  {x:s(3150),y:groundY-s(130),w:s(200),h:s(24)}
- ];
+ player={x:s(80),y:groundY-s(58),w:s(44),h:s(58),vx:0,vy:0,onGround:false,face:1,invincible:0};
+ platforms=[{x:0,y:groundY,w:s(worldWidth),h:s(110),ground:true}];
+
+ const platformCount=7+stage;
+ for(let i=0;i<platformCount;i++){
+  const x=340+i*((worldWidth-760)/platformCount);
+  const heights=[115,205,135,235,150,250,170,220];
+  platforms.push({x:s(x),y:groundY-s(heights[(i+stage)%heights.length]),
+   w:s(175+(i%3)*22),h:s(24)});
+ }
 
  coins=[];
- [430,500,710,780,1050,1130,1430,1510,1800,1890,2180,2520]
- .forEach((x,i)=>{
-  coins.push({x:s(x),y:groundY-s(i%2?285:175),r:s(15),taken:false,phase:i});
- });
+ for(let i=0;i<totalCoins;i++){
+  coins.push({x:s(380+i*((worldWidth-760)/totalCoins)),
+   y:groundY-s(i%2?285:175),r:s(15),taken:false,phase:i});
+ }
 
- enemies=[
-  makeEnemy(850,1),makeEnemy(1260,-1),makeEnemy(1640,1),
-  makeEnemy(2050,-1),makeEnemy(2700,1),makeEnemy(3050,-1)
- ];
+ giftBoxes=[];
+ const giftCount=2+Math.floor(stage/3);
+ for(let i=0;i<giftCount;i++){
+  giftBoxes.push({
+   x:s(900+i*((worldWidth-1500)/giftCount)),
+   y:groundY-s(190+(i%2)*80),
+   w:s(52),h:s(52),taken:false
+  });
+ }
 
- spikes=[
-  {x:s(590),w:s(90)},{x:s(1530),w:s(100)},
-  {x:s(2320),w:s(100)},{x:s(2960),w:s(90)}
- ];
+ enemies=[];
+ const enemyCount=3+stage;
+ for(let i=0;i<enemyCount;i++){
+  enemies.push(makeEnemy(760+i*((worldWidth-1250)/enemyCount),i%2?-1:1));
+ }
 
- cameraX=0;score=0;coinCount=0;lives=3;
- jumpQueued=false;
+ spikes=[];
+ const spikeCount=2+Math.ceil(stage/1.5);
+ for(let i=0;i<spikeCount;i++){
+  spikes.push({x:s(560+i*((worldWidth-1050)/spikeCount)),w:s(82+stage*3)});
+ }
+
+ cameraX=0;score=0;coinCount=0;lives=3;jumpQueued=false;
  startTime=performance.now();
  updateHUD();
 }
 function makeEnemy(x,dir){
- return{x:s(x),y:groundY-s(42),w:s(46),h:s(42),dir,alive:true,minX:s(x-130),maxX:s(x+130)};
+ return{x:s(x),y:groundY-s(42),w:s(46),h:s(42),dir,alive:true,minX:s(x-125),maxX:s(x+125)};
 }
 function updateHUD(){
  $("lives").textContent=lives;
+ $("stageHud").textContent=selectedStage;
  $("score").textContent=score;
  $("coins").textContent=coinCount;
+ $("coinsTotal").textContent=totalCoins;
+ $("giftCount").textContent=giftTotal();
 }
 function beep(freq,duration=.12){
+ if(!settings.sound)return;
  try{
   audio=audio||new (window.AudioContext||window.webkitAudioContext)();
   if(audio.state==="suspended")audio.resume();
   const o=audio.createOscillator(),g=audio.createGain();
   o.frequency.value=freq;o.connect(g);g.connect(audio.destination);
-  o.start();
-  g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
+  o.start();g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
   o.stop(audio.currentTime+duration);
  }catch(e){}
+}
+function vibrate(ms){
+ if(settings.vibration&&navigator.vibrate)navigator.vibrate(ms);
 }
 function startGame(){
  resetLevel();
  $("startScreen").style.display="none";
  $("endScreen").style.display="none";
- playing=true;
- lastTime=performance.now();
- beep(660,.15);
+ $("pauseScreen").style.display="none";
+ playing=true;paused=false;lastTime=performance.now();
+ saveProgress();beep(660,.15);
  requestAnimationFrame(loop);
 }
+function pauseGame(){
+ if(!playing||paused)return;
+ paused=true;pauseStarted=performance.now();
+ $("pauseStage").textContent=selectedStage;
+ $("pauseScreen").style.display="flex";
+}
+function resumeGame(){
+ if(!playing)return;
+ paused=false;
+ startTime+=performance.now()-pauseStarted;
+ $("pauseScreen").style.display="none";
+ lastTime=performance.now();
+ requestAnimationFrame(loop);
+}
+function restartStage(){
+ $("pauseScreen").style.display="none";
+ startGame();
+}
+function nextStage(){
+ if(selectedStage<10)selectedStage++;
+ saveProgress();renderStageButtons();startGame();
+}
 function showStart(){
- playing=false;
+ playing=false;paused=false;
  $("endScreen").style.display="none";
+ $("pauseScreen").style.display="none";
  $("startScreen").style.display="flex";
  $("bestScore").textContent=localStorage.getItem("starAdventureBest")||0;
- selectMap(selectedMap);
- selectCharacter(selectedCharacter);
- draw();
+ renderStageButtons();selectMap(selectedMap);selectCharacter(selectedCharacter);
+ resetLevel();draw();
+}
+function randomGift(){
+ const gifts=[
+  {key:"shield",text:"🛡️ ربحتي درع!"},
+  {key:"magnet",text:"🧲 ربحتي مغناطيس!"},
+  {key:"doubleJump",text:"🪽 ربحتي قفزة مزدوجة!"},
+  {key:"life",text:"❤️ ربحتي قلب إضافي!"}
+ ];
+ const gift=gifts[Math.floor(Math.random()*gifts.length)];
+ inventory[gift.key]++;
+ saveProgress();updateHUD();
+ toast(gift.text+" اضغط 🎁 باش تستعملها");
+ beep(1180,.25);vibrate(120);
+}
+function useGift(){
+ if(!playing||paused)return;
+ if(inventory.life>0&&lives<5){
+  inventory.life--;lives++;toast("❤️ تزاد ليك قلب!");
+ }else if(inventory.shield>0&&!shield){
+  inventory.shield--;shield=true;toast("🛡️ الدرع خدام!");
+ }else if(inventory.magnet>0&&Date.now()>magnetUntil){
+  inventory.magnet--;magnetUntil=Date.now()+12000;toast("🧲 المغناطيس خدام 12 ثانية!");
+ }else if(inventory.doubleJump>0&&!doubleJump){
+  inventory.doubleJump--;doubleJump=true;toast("🪽 القفزة المزدوجة خدامة!");
+ }else{
+  toast("🎁 ما عندك حتى هدية جاهزة");
+  return;
+ }
+ saveProgress();updateHUD();beep(980,.18);
 }
 function endGame(win){
- playing=false;
+ playing=false;paused=false;
  const seconds=Math.floor((performance.now()-startTime)/1000);
- if(win)score+=Math.max(0,600-seconds*5)+lives*200;
- updateHUD();
+ let stars=0;
+ if(win){
+  score+=Math.max(0,700-seconds*5)+lives*200+selectedStage*150;
+  bankCoins+=coinCount*10+selectedStage*25;
+  stars=1;
+  if(coinCount>=totalCoins*.65)stars=2;
+  if(coinCount>=totalCoins*.9&&lives>=2)stars=3;
+  if(selectedStage===unlockedStage&&unlockedStage<10)unlockedStage++;
+  if(selectedStage<10)selectedStage++;
+  inventory.shield++;
+ }
+ saveProgress();updateHUD();
  const best=+(localStorage.getItem("starAdventureBest")||0);
  if(score>best)localStorage.setItem("starAdventureBest",score);
- $("endIcon").textContent=win?"🏆":"💥";
- $("endTitle").textContent=win?"ربحتي!":"خسرتي";
+
+ $("endIcon").textContent=win?"🎁":"💥";
+ $("endTitle").textContent=win?"ربحتي هدية!":"خسرتي";
+ $("stars").textContent=win?"⭐".repeat(stars)+"☆".repeat(3-stars):"";
  $("endText").innerHTML=
- `النتيجة: <b>${score}</b><br>العملات: <b>${coinCount}/12</b><br>الوقت: <b>${seconds} ثانية</b>`;
+ `النتيجة: <b>${score}</b><br>
+  العملات: <b>${coinCount}/${totalCoins}</b><br>
+  بنك العملات: <b>${bankCoins} 🪙</b><br>
+  الوقت: <b>${seconds} ثانية</b>`+
+  (win?"<br>🎁 تزادت ليك هدية درع":"");
+ $("nextStageBtn").style.display=win&&selectedStage<=10?"block":"none";
+ $("nextStageBtn").textContent="➡️ كمل للسطاج "+selectedStage;
  $("endScreen").style.display="flex";
- beep(win?880:180,.35);
+ beep(win?880:180,.35);vibrate(win?150:220);
 }
 function hurtPlayer(){
  if(player.invincible>0)return;
- lives--;updateHUD();beep(160,.25);
- if(navigator.vibrate)navigator.vibrate(180);
+ if(shield){
+  shield=false;player.invincible=100;
+  toast("🛡️ الدرع حماك!");beep(720,.2);return;
+ }
+ lives--;combo=0;updateHUD();beep(160,.25);vibrate(180);
  if(lives<=0){endGame(false);return}
  player.x=Math.max(s(60),player.x-s(180));
  player.y=groundY-s(180);
@@ -245,13 +470,16 @@ function update(dt){
  if(keys.left){player.vx=-speed;player.face=-1}
  if(keys.right){player.vx=speed;player.face=1}
 
- if((keys.jump||jumpQueued)&&player.onGround){
-  player.vy=-jumpPower;
-  player.onGround=false;
-  jumpQueued=false;
-  beep(520,.1);
- }else if(jumpQueued&&player.onGround){
-  jumpQueued=false;
+ if(keys.jump||jumpQueued){
+  if(player.onGround||(doubleJump&&jumpsUsed<2)){
+   player.vy=-jumpPower;
+   player.onGround=false;
+   jumpsUsed++;
+   jumpQueued=false;keys.jump=false;
+   beep(jumpsUsed===2?820:520,.1);
+  }else if(!player.onGround&&!doubleJump){
+   jumpQueued=false;
+  }
  }
 
  const oldBottom=player.y+player.h;
@@ -265,9 +493,7 @@ function update(dt){
   const horizontal=player.x+player.w>p.x&&player.x<p.x+p.w;
   const landing=player.vy>=0&&oldBottom<=p.y+s(14)&&player.y+player.h>=p.y;
   if(horizontal&&landing){
-   player.y=p.y-player.h;
-   player.vy=0;
-   player.onGround=true;
+   player.y=p.y-player.h;player.vy=0;player.onGround=true;jumpsUsed=0;
   }
  }
 
@@ -275,17 +501,34 @@ function update(dt){
 
  for(const coin of coins){
   if(coin.taken)continue;
-  const dx=player.x+player.w/2-coin.x;
-  const dy=player.y+player.h/2-coin.y;
-  if(Math.hypot(dx,dy)<coin.r+s(34)){
-   coin.taken=true;coinCount++;score+=100;
-   updateHUD();beep(980,.12);
+  const centerX=player.x+player.w/2,centerY=player.y+player.h/2;
+  const dx=centerX-coin.x,dy=centerY-coin.y;
+  const distance=Math.hypot(dx,dy);
+  if(Date.now()<magnetUntil&&distance<s(230)){
+   coin.x+=dx/distance*s(420)*dt;
+   coin.y+=dy/distance*s(420)*dt;
+  }
+  if(distance<coin.r+s(34)){
+   coin.taken=true;coinCount++;
+   const now=Date.now();
+   combo=now-lastCoinTime<1800?combo+1:1;
+   lastCoinTime=now;
+   const points=100+Math.min(combo-1,9)*25;
+   score+=points;
+   if(combo>=3)toast("🔥 كومبو x"+combo+"  +"+points);
+   updateHUD();beep(900+combo*45,.1);
+  }
+ }
+
+ for(const gift of giftBoxes){
+  if(!gift.taken&&overlaps(player,gift)){
+   gift.taken=true;score+=200;randomGift();
   }
  }
 
  for(const enemy of enemies){
   if(!enemy.alive)continue;
-  enemy.x+=enemy.dir*s(85)*dt;
+  enemy.x+=enemy.dir*s(enemySpeed)*dt;
   if(enemy.x<enemy.minX||enemy.x>enemy.maxX)enemy.dir*=-1;
   if(overlaps(player,enemy)){
    const stomping=player.vy>s(120)&&player.y+player.h-enemy.y<s(28);
@@ -297,32 +540,25 @@ function update(dt){
  }
 
  for(const spike of spikes){
-  const box={x:spike.x,y:groundY-s(28),w:spike.w,h:s(28)};
-  if(overlaps(player,box))hurtPlayer();
+  if(overlaps(player,{x:spike.x,y:groundY-s(28),w:spike.w,h:s(28)}))hurtPlayer();
  }
 
  cameraX=Math.max(0,Math.min(s(worldWidth)-W,player.x-W*.38));
  $("time").textContent=Math.floor((performance.now()-startTime)/1000);
- if(player.x>s(3380))endGame(true);
+ if(player.x>s(worldWidth-220))endGame(true);
 }
 function drawBackground(){
  const theme=mapThemes[selectedMap];
  const sky=ctx.createLinearGradient(0,0,0,H);
- sky.addColorStop(0,theme.sky1);
- sky.addColorStop(1,theme.sky2);
+ sky.addColorStop(0,theme.sky1);sky.addColorStop(1,theme.sky2);
  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-
  ctx.fillStyle=theme.sun;
  ctx.beginPath();ctx.arc(W-s(95),s(90),s(42),0,Math.PI*2);ctx.fill();
 
  if(selectedMap==="night"){
   ctx.fillStyle="#fff";
-  for(let i=0;i<70;i++){
-   const x=(i*173)%W,y=(i*97)%Math.max(1,groundY-s(180));
-   ctx.fillRect(x,y,s(3),s(3));
-  }
+  for(let i=0;i<70;i++)ctx.fillRect((i*173)%W,(i*97)%Math.max(1,groundY-s(180)),s(3),s(3));
  }
-
  ctx.fillStyle=selectedMap==="night"?"#ffffff55":"#ffffffdd";
  for(let i=0;i<9;i++){
   const x=((i*s(430)-cameraX*.25)%(W+s(300)))-s(150);
@@ -332,21 +568,14 @@ function drawBackground(){
   ctx.ellipse(x+s(45),y+s(5),s(48),s(20),0,0,Math.PI*2);
   ctx.fill();
  }
-
  ctx.fillStyle=theme.hill;
  for(let i=0;i<8;i++){
   const x=i*s(560)-cameraX*.45%s(560);
-  ctx.beginPath();
-  ctx.ellipse(x,groundY+s(35),s(330),s(125),0,Math.PI,0);
-  ctx.fill();
+  ctx.beginPath();ctx.ellipse(x,groundY+s(35),s(330),s(125),0,Math.PI,0);ctx.fill();
  }
-
  if(selectedMap==="desert"){
   ctx.font=`${s(54)}px Arial`;
-  for(let i=0;i<6;i++){
-   const x=i*s(650)-cameraX*.6%s(650);
-   ctx.fillText("🌵",x,groundY-s(8));
-  }
+  for(let i=0;i<6;i++)ctx.fillText("🌵",i*s(650)-cameraX*.6%s(650),groundY-s(8));
  }
  if(selectedMap==="snow"){
   ctx.fillStyle="#fff";
@@ -362,112 +591,96 @@ function roundedRect(x,y,w,h,r){
 }
 function drawWorld(){
  const theme=mapThemes[selectedMap];
-
  for(const p of platforms){
   const x=p.x-cameraX;
   if(x+p.w<0||x>W)continue;
-  ctx.fillStyle=theme.ground;
-  roundedRect(x,p.y,p.w,p.h,s(10));
-  ctx.fillStyle=theme.top;
-  roundedRect(x,p.y,p.w,s(18),s(9));
+  ctx.fillStyle=theme.ground;roundedRect(x,p.y,p.w,p.h,s(10));
+  ctx.fillStyle=theme.top;roundedRect(x,p.y,p.w,s(18),s(9));
  }
-
  for(const spike of spikes){
-  const x=spike.x-cameraX;
-  ctx.fillStyle="#dfe6ec";
-  const count=5,sw=spike.w/count;
-  for(let i=0;i<count;i++){
+  const x=spike.x-cameraX;ctx.fillStyle="#dfe6ec";
+  const sw=spike.w/5;
+  for(let i=0;i<5;i++){
    ctx.beginPath();
    ctx.moveTo(x+i*sw,groundY);
    ctx.lineTo(x+i*sw+sw/2,groundY-s(42));
-   ctx.lineTo(x+(i+1)*sw,groundY);
-   ctx.fill();
+   ctx.lineTo(x+(i+1)*sw,groundY);ctx.fill();
   }
  }
-
- const flagX=s(3420)-cameraX;
- ctx.fillStyle="#6d4c41";
- ctx.fillRect(flagX,groundY-s(190),s(9),s(190));
+ const flagX=s(worldWidth-180)-cameraX;
+ ctx.fillStyle="#6d4c41";ctx.fillRect(flagX,groundY-s(190),s(9),s(190));
  ctx.fillStyle="#ff4757";
  ctx.beginPath();
  ctx.moveTo(flagX+s(9),groundY-s(190));
  ctx.lineTo(flagX+s(95),groundY-s(155));
- ctx.lineTo(flagX+s(9),groundY-s(120));
- ctx.fill();
- ctx.font=`${s(42)}px Arial`;
- ctx.fillText("⭐",flagX+s(22),groundY-s(140));
+ ctx.lineTo(flagX+s(9),groundY-s(120));ctx.fill();
+ ctx.font=`${s(42)}px Arial`;ctx.fillText("⭐",flagX+s(22),groundY-s(140));
 
  const time=performance.now()/250;
  for(const coin of coins){
   if(coin.taken)continue;
-  const x=coin.x-cameraX;
-  const y=coin.y+Math.sin(time+coin.phase)*s(7);
-  ctx.fillStyle="#ffd84d";
-  ctx.strokeStyle="#d99a00";
-  ctx.lineWidth=s(4);
+  const x=coin.x-cameraX,y=coin.y+Math.sin(time+coin.phase)*s(7);
+  ctx.fillStyle="#ffd84d";ctx.strokeStyle="#d99a00";ctx.lineWidth=s(4);
   ctx.beginPath();
   ctx.ellipse(x,y,coin.r*Math.abs(Math.cos(time+coin.phase))*.75+coin.r*.25,coin.r,0,0,Math.PI*2);
   ctx.fill();ctx.stroke();
-  ctx.fillStyle="#8a5a00";
-  ctx.font=`bold ${s(18)}px Arial`;
-  ctx.textAlign="center";
+  ctx.fillStyle="#8a5a00";ctx.font=`bold ${s(18)}px Arial`;ctx.textAlign="center";
   ctx.fillText("★",x,y+s(7));
  }
-
+ for(const gift of giftBoxes){
+  if(gift.taken)continue;
+  const x=gift.x-cameraX;
+  const y=gift.y+Math.sin(time*1.4)*s(8);
+  ctx.font=`${s(54)}px Arial`;ctx.textAlign="center";
+  ctx.fillText("🎁",x+gift.w/2,y+gift.h);
+ }
  for(const enemy of enemies){
   if(!enemy.alive)continue;
   const x=enemy.x-cameraX;
-  ctx.fillStyle="#7c3aed";
+  ctx.fillStyle=selectedStage>=8?"#e53935":"#7c3aed";
   roundedRect(x,enemy.y,enemy.w,enemy.h,s(16));
   ctx.fillStyle="#fff";
   ctx.beginPath();
   ctx.arc(x+s(15),enemy.y+s(16),s(7),0,Math.PI*2);
-  ctx.arc(x+s(32),enemy.y+s(16),s(7),0,Math.PI*2);
-  ctx.fill();
+  ctx.arc(x+s(32),enemy.y+s(16),s(7),0,Math.PI*2);ctx.fill();
   ctx.fillStyle="#111";
   ctx.beginPath();
   ctx.arc(x+s(15),enemy.y+s(16),s(3),0,Math.PI*2);
-  ctx.arc(x+s(32),enemy.y+s(16),s(3),0,Math.PI*2);
-  ctx.fill();
+  ctx.arc(x+s(32),enemy.y+s(16),s(3),0,Math.PI*2);ctx.fill();
  }
 }
 function drawPlayer(){
  if(player.invincible>0&&Math.floor(player.invincible/6)%2===0)return;
  const x=player.x-cameraX,y=player.y;
-
  ctx.fillStyle="#0003";
- ctx.beginPath();
- ctx.ellipse(x+player.w/2,groundY+s(8),s(28),s(8),0,0,Math.PI*2);
- ctx.fill();
+ ctx.beginPath();ctx.ellipse(x+player.w/2,groundY+s(8),s(28),s(8),0,0,Math.PI*2);ctx.fill();
+
+ if(shield){
+  ctx.strokeStyle="#35d3ff";ctx.lineWidth=s(5);
+  ctx.beginPath();ctx.arc(x+player.w/2,y+player.h/2,s(46),0,Math.PI*2);ctx.stroke();
+ }
 
  const styles={
   hero:{body:"#1565c0",head:"#ffcc9e",hat:"#ff4757",emoji:"🦸"},
   robot:{body:"#78909c",head:"#cfd8dc",hat:"#00bcd4",emoji:"🤖"},
-  ninja:{body:"#212121",head:"#ffcc9e",hat:"#111111",emoji:"🥷"},
+  ninja:{body:"#212121",head:"#ffcc9e",hat:"#111",emoji:"🥷"},
   cat:{body:"#ff9800",head:"#ffb74d",hat:"#e65100",emoji:"🐱"}
  };
  const style=styles[selectedCharacter];
-
- ctx.fillStyle=style.body;
- roundedRect(x+s(7),y+s(27),s(31),s(27),s(10));
+ ctx.fillStyle=style.body;roundedRect(x+s(7),y+s(27),s(31),s(27),s(10));
  ctx.fillStyle=style.head;
  ctx.beginPath();ctx.arc(x+s(22),y+s(18),s(18),0,Math.PI*2);ctx.fill();
  ctx.fillStyle=style.hat;
  ctx.beginPath();ctx.arc(x+s(22),y+s(13),s(19),Math.PI,0);ctx.fill();
  ctx.fillRect(x+s(22),y+s(8),player.face*s(27),s(7));
-
- ctx.font=`${s(34)}px Arial`;
- ctx.textAlign="center";
+ ctx.font=`${s(34)}px Arial`;ctx.textAlign="center";
  ctx.fillText(style.emoji,x+s(22),y+s(31));
 
- ctx.strokeStyle=style.head;
- ctx.lineWidth=s(8);ctx.lineCap="round";
+ ctx.strokeStyle=style.head;ctx.lineWidth=s(8);ctx.lineCap="round";
  const swing=player.onGround&&player.vx!==0?Math.sin(performance.now()/90)*s(10):0;
  ctx.beginPath();
- ctx.moveTo(x+s(12),y+s(52));
- ctx.lineTo(x+s(10)+swing,y+s(60));
- ctx.moveTo(x+s(32),y+s(52));
- ctx.lineTo(x+s(34)-swing,y+s(60));
+ ctx.moveTo(x+s(12),y+s(52));ctx.lineTo(x+s(10)+swing,y+s(60));
+ ctx.moveTo(x+s(32),y+s(52));ctx.lineTo(x+s(34)-swing,y+s(60));
  ctx.stroke();
 }
 function draw(){
@@ -475,11 +688,10 @@ function draw(){
  if(player){drawWorld();drawPlayer()}
 }
 function loop(now){
- if(!playing)return;
+ if(!playing||paused)return;
  const dt=Math.min(.033,(now-lastTime)/1000);
- lastTime=now;
- update(dt);draw();
- if(playing)requestAnimationFrame(loop);
+ lastTime=now;update(dt);draw();
+ if(playing&&!paused)requestAnimationFrame(loop);
 }
 
 addEventListener("keydown",e=>{
@@ -488,6 +700,7 @@ addEventListener("keydown",e=>{
  if(e.key==="ArrowUp"||e.key==="w"||e.key===" "){
   keys.jump=true;jumpQueued=true;e.preventDefault();
  }
+ if(e.key==="Escape")paused?resumeGame():pauseGame();
 });
 addEventListener("keyup",e=>{
  if(e.key==="ArrowLeft"||e.key==="a")keys.left=false;
@@ -504,8 +717,7 @@ function bindButton(id,key){
   try{btn.setPointerCapture(e.pointerId)}catch(err){}
  };
  const off=e=>{
-  e.preventDefault();e.stopPropagation();
-  keys[key]=false;
+  e.preventDefault();e.stopPropagation();keys[key]=false;
  };
  btn.addEventListener("pointerdown",on,{passive:false});
  btn.addEventListener("pointerup",off,{passive:false});
@@ -521,6 +733,7 @@ bindButton("rightBtn","right");
 bindButton("jumpBtn","jump");
 
 resetLevel();
+renderStageButtons();
 selectMap(selectedMap);
 selectCharacter(selectedCharacter);
 showStart();
