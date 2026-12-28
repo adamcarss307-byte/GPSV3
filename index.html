@@ -11,59 +11,65 @@
 body{margin:0;background:#f6f7f7;color:#111;padding-bottom:92px}
 .top{padding:18px 18px 8px;background:linear-gradient(#fff,#f6f7f7)}
 .searchRow{display:flex;gap:14px;align-items:center}
-.search{flex:1;background:#f1f2f2;border-radius:12px;padding:15px 18px;display:flex;gap:12px;align-items:center}
+.search{flex:1;background:#f1f2f2;border-radius:12px;padding:15px 18px;display:flex;gap:12px}
 .search input{border:0;outline:0;background:transparent;font-size:18px;width:100%}
 .iconBtn{font-size:31px}
 .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 8px;padding:28px 8px 10px;text-align:center}
 .tool{cursor:pointer}
-.toolIcon{width:76px;height:76px;margin:auto;border-radius:50%;background:#fff;border:1px solid #edf0f0;display:flex;align-items:center;justify-content:center;font-size:36px;color:#00a99a;box-shadow:0 4px 14px #00000008}
-.tool p{margin:10px 0 0;font-size:16px;line-height:1.25}
+.toolIcon{width:76px;height:76px;margin:auto;border-radius:50%;background:#fff;border:1px solid #edf0f0;display:flex;align-items:center;justify-content:center;font-size:36px;color:#00a99a}
+.tool p{margin:10px 0 0;font-size:16px}
 .section{background:#fff;border-radius:24px 24px 0 0;padding:24px 18px;min-height:55vh}
 .sectionHead{display:flex;justify-content:space-between;align-items:center}
 .sectionHead h2{font-size:30px;margin:0}
-.sectionHead span{color:#888;font-size:17px}
 .doc{display:flex;gap:16px;align-items:center;padding:18px 0;border-bottom:1px solid #eee;cursor:pointer}
-.thumb{width:82px;height:82px;border-radius:10px;object-fit:cover;background:#eef7f6;border:1px solid #eee}
+.thumb{width:82px;height:82px;border-radius:10px;object-fit:cover}
 .docInfo{flex:1;min-width:0}
 .docName{font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.docMeta{color:#999;margin-top:8px;font-size:16px}
+.docMeta{color:#999;margin-top:8px}
 .delete{background:#ffe5e5;color:#d93b3b;border:0;border-radius:10px;padding:10px}
 .empty{text-align:center;color:#888;padding:55px 15px;font-size:18px;line-height:1.7}
-.fab{position:fixed;right:24px;bottom:105px;width:82px;height:82px;border-radius:50%;border:0;background:#00a99a;color:#fff;font-size:38px;box-shadow:0 10px 28px #00a99a66;cursor:pointer;z-index:5}
+.fab{position:fixed;right:24px;bottom:105px;width:82px;height:82px;border-radius:50%;border:0;background:#00a99a;color:#fff;font-size:38px;z-index:5}
 .bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #eee;display:grid;grid-template-columns:repeat(4,1fr);padding:10px 5px 14px;text-align:center;color:#999;z-index:6}
-.bottom div{font-size:15px}
-.bottom b{display:block;font-size:27px;margin-bottom:3px}
+.bottom b{display:block;font-size:27px}
 .bottom .active{color:#00a99a}
 
-#editor{display:none;padding:16px;max-width:900px;margin:auto}
-.editorTop{display:flex;align-items:center;gap:12px}
-.back{border:0;background:#fff;border-radius:12px;padding:12px 16px;font-size:20px;cursor:pointer}
+#editor{display:none;padding:12px 12px 430px;max-width:900px;margin:auto}
+.editorTop{display:flex;gap:12px}
+.back{border:0;background:#fff;border-radius:12px;padding:12px 16px;font-size:20px}
 #docName{flex:1;padding:14px;border:2px solid #e3eeee;border-radius:12px;font-size:17px}
-.previewBox{background:#222;border-radius:20px;padding:14px;margin:16px 0;text-align:center;overflow:auto}
+.previewBox{background:#222;border-radius:20px;padding:10px;margin:12px 0;text-align:center;position:sticky;top:0;z-index:20}
 .previewWrap{position:relative;display:inline-block;max-width:100%}
-#preview{max-width:100%;max-height:68vh;border-radius:8px;background:#fff;display:block}
-#textOverlay{position:absolute;transform:translate(-50%,-50%);font-weight:bold;white-space:nowrap;pointer-events:none;text-shadow:0 1px 2px #fff}
-.pages{display:flex;gap:10px;overflow:auto;padding:5px 0 14px}
-.pageThumb{width:72px;height:92px;object-fit:cover;border-radius:9px;border:3px solid transparent;cursor:pointer;background:#fff}
+#preview{max-width:100%;max-height:46vh;border-radius:8px;background:#fff;display:block}
+#textOverlay{position:absolute;transform:translate(-50%,-50%);font-weight:bold;white-space:nowrap;pointer-events:none}
+.pages{display:flex;gap:10px;overflow:auto;padding:5px 0 12px}
+.pageThumb{width:64px;height:82px;object-fit:cover;border-radius:9px;border:3px solid transparent}
 .pageThumb.active{border-color:#00a99a}
-.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.actions button,.wideBtn{border:0;border-radius:14px;padding:15px 6px;background:#fff;font-size:15px;font-weight:bold;cursor:pointer;box-shadow:0 4px 14px #0000000d}
-.actions button.active{background:#00a99a;color:#fff}
-.wideBtn{width:100%;margin-top:12px;background:#00a99a;color:#fff;font-size:17px}
-.secondary{background:#e8c7b8!important;color:#17333d!important}
-.toolPanel{background:#fff;border-radius:18px;padding:18px;margin-top:14px;box-shadow:0 4px 14px #0000000d}
+.filters{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.filters button{border:0;border-radius:13px;padding:13px 4px;background:#fff;font-weight:bold}
+.filters button.active{background:#00a99a;color:#fff}
+#message{font-weight:bold}
+#ocrText{width:100%;min-height:120px;padding:14px;border:2px solid #e3eeee;border-radius:14px;display:none}
+
+.toolPanel{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:74px;width:min(900px,100%);max-height:39vh;overflow:auto;background:#fff;border-radius:22px 22px 0 0;padding:16px 18px;box-shadow:0 -8px 30px #0003;z-index:30}
+.toolPanel.open{display:block}
 .toolPanel h3{margin-top:0}
-.toolPanel input[type=text],.toolPanel select{width:100%;padding:13px;border:2px solid #e3eeee;border-radius:12px;font-size:16px;margin:6px 0 12px;background:#fff}
-.toolPanel input[type=range]{width:100%;margin:8px 0 16px}
-.toolPanel input[type=color]{width:100%;height:52px;border:0;background:#fff;cursor:pointer}
+.toolPanel input[type=text],.toolPanel select{width:100%;padding:12px;border:2px solid #e3eeee;border-radius:12px;font-size:16px;margin:5px 0 10px;background:#fff}
+.toolPanel input[type=range]{width:100%;margin:5px 0 12px}
+.toolPanel input[type=color]{width:100%;height:48px;border:0;background:#fff}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#ocrText{width:100%;min-height:150px;margin-top:14px;padding:15px;border:2px solid #e3eeee;border-radius:14px;font-size:16px;display:none}
-#message{font-weight:bold;line-height:1.7}
+.wideBtn{width:100%;margin-top:10px;border:0;border-radius:14px;padding:15px;background:#00a99a;color:#fff;font-size:16px;font-weight:bold}
+.secondary{background:#e8c7b8!important;color:#17333d!important}
+
+.editorToolbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid #eee;grid-template-columns:repeat(5,1fr);padding:8px 3px 12px;text-align:center}
+.editorToolbar button{border:0;background:transparent;color:#777;font-size:14px}
+.editorToolbar b{display:block;font-size:25px}
+.editorToolbar button.active{color:#00a99a;font-weight:bold}
+
 @media(max-width:520px){
  .toolIcon{width:66px;height:66px;font-size:31px}
  .tool p{font-size:14px}
- .actions{grid-template-columns:repeat(2,1fr)}
  .grid2{grid-template-columns:1fr}
+ #preview{max-height:42vh}
 }
 </style>
 </head>
@@ -73,8 +79,7 @@ body{margin:0;background:#f6f7f7;color:#111;padding-bottom:92px}
 <div class="top">
 <div class="searchRow">
 <div class="search">🔍 <input id="search" placeholder="Rechercher" oninput="renderDocs()"></div>
-<div class="iconBtn">☁️</div>
-<div class="iconBtn">👑</div>
+<div class="iconBtn">☁️</div><div class="iconBtn">👑</div>
 </div>
 
 <div class="tools">
@@ -84,7 +89,7 @@ body{margin:0;background:#f6f7f7;color:#111;padding-bottom:92px}
 <div class="tool" onclick="importImages()"><div class="toolIcon">📁</div><p>Importer des fichiers</p></div>
 <div class="tool" onclick="startScan('Carte identité')"><div class="toolIcon">🪪</div><p>Cartes d'identité</p></div>
 <div class="tool" onclick="startScan('Texte OCR')"><div class="toolIcon">𝐓</div><p>Extraire Tx.</p></div>
-<div class="tool" onclick="alert('Solver AI غادي نزيدوه في نسخة أخرى')"><div class="toolIcon">✨</div><p>Solver AI</p></div>
+<div class="tool" onclick="alert('Solver AI غادي نزيدوه من بعد')"><div class="toolIcon">✨</div><p>Solver AI</p></div>
 <div class="tool" onclick="window.scrollTo(0,document.body.scrollHeight)"><div class="toolIcon">▦</div><p>Tout</p></div>
 </div>
 </div>
@@ -98,8 +103,8 @@ body{margin:0;background:#f6f7f7;color:#111;padding-bottom:92px}
 
 <div class="bottom">
 <div class="active"><b>⌂</b>Accueil</div>
-<div onclick="window.scrollTo(0,500)"><b>▤</b>Fichiers</div>
-<div onclick="window.scrollTo(0,0)"><b>▦</b>Outils</div>
+<div><b>▤</b>Fichiers</div>
+<div><b>▦</b>Outils</div>
 <div><b>👤</b>Moi</div>
 </div>
 </div>
@@ -119,55 +124,51 @@ body{margin:0;background:#f6f7f7;color:#111;padding-bottom:92px}
 
 <div class="pages" id="pages"></div>
 
-<div class="actions">
+<div class="filters">
 <button data-filter="original" onclick="setFilter('original')">Original</button>
 <button data-filter="magic" onclick="setFilter('magic')">✨ Magic</button>
 <button data-filter="gray" onclick="setFilter('gray')">Gris</button>
 <button data-filter="bw" onclick="setFilter('bw')">Noir/Blanc</button>
-<button onclick="rotatePage()">↻ Tourner</button>
-<button onclick="addPage()">➕ Page</button>
-<button onclick="deletePage()">🗑️ Supprimer</button>
-<button onclick="extractText()">𝐓 OCR</button>
 </div>
 
-<div class="toolPanel">
+<p id="message"></p>
+<textarea id="ocrText" placeholder="النص المستخرج"></textarea>
+</div>
+
+<div id="cropPanel" class="toolPanel">
 <h3>✂️ قص الصورة</h3>
-<label>من اليسار: <b id="cropLeftValue">0%</b></label>
+<label>اليسار <b id="cropLeftValue">0%</b></label>
 <input id="cropLeft" type="range" min="0" max="45" value="0" oninput="previewCrop()">
-<label>من اليمين: <b id="cropRightValue">0%</b></label>
+<label>اليمين <b id="cropRightValue">0%</b></label>
 <input id="cropRight" type="range" min="0" max="45" value="0" oninput="previewCrop()">
-<label>من الفوق: <b id="cropTopValue">0%</b></label>
+<label>الفوق <b id="cropTopValue">0%</b></label>
 <input id="cropTop" type="range" min="0" max="45" value="0" oninput="previewCrop()">
-<label>من التحت: <b id="cropBottomValue">0%</b></label>
+<label>التحت <b id="cropBottomValue">0%</b></label>
 <input id="cropBottom" type="range" min="0" max="45" value="0" oninput="previewCrop()">
-<button class="wideBtn" onclick="applyCrop()">✂️ تطبيق القص</button>
+<button class="wideBtn" onclick="applyCrop()">تطبيق القص</button>
 </div>
 
-<div class="toolPanel">
-<h3>🎨 تعديل الصورة</h3>
-<label>الإضاءة: <b id="brightnessValue">100%</b></label>
+<div id="adjustPanel" class="toolPanel">
+<h3>🎨 تعديل الصورة مباشرة</h3>
+<label>الإضاءة <b id="brightnessValue">100%</b></label>
 <input id="brightness" type="range" min="50" max="160" value="100" oninput="previewAdjust()">
-<label>التباين: <b id="contrastValue">100%</b></label>
+<label>التباين <b id="contrastValue">100%</b></label>
 <input id="contrast" type="range" min="50" max="200" value="100" oninput="previewAdjust()">
-<label>الألوان: <b id="saturationValue">100%</b></label>
+<label>الألوان <b id="saturationValue">100%</b></label>
 <input id="saturation" type="range" min="0" max="220" value="100" oninput="previewAdjust()">
-<button class="wideBtn" onclick="applyAdjust()">🎨 تطبيق التعديل</button>
+<button class="wideBtn" onclick="applyAdjust()">تطبيق التعديل</button>
 </div>
 
-<div class="toolPanel">
+<div id="textPanel" class="toolPanel">
 <h3>✍️ الكتابة فوق الوثيقة</h3>
 <input id="overlayText" type="text" placeholder="كتب النص هنا" oninput="previewText()">
-
 <div class="grid2">
 <div>
 <label>نوع الخط</label>
 <select id="fontFamily" onchange="previewText()">
-<option value="Arial">Arial</option>
-<option value="Georgia">Georgia</option>
-<option value="Times New Roman">Times New Roman</option>
-<option value="Verdana">Verdana</option>
-<option value="Tahoma">Tahoma</option>
-<option value="Courier New">Courier New</option>
+<option>Arial</option><option>Georgia</option>
+<option>Times New Roman</option><option>Verdana</option>
+<option>Tahoma</option><option>Courier New</option>
 <option value="cursive">Cursive</option>
 </select>
 </div>
@@ -176,24 +177,33 @@ body{margin:0;background:#f6f7f7;color:#111;padding-bottom:92px}
 <input id="textColor" type="color" value="#ff0000" oninput="previewText()">
 </div>
 </div>
-
-<label>حجم الكتابة: <b id="fontSizeValue">36</b></label>
+<label>الحجم <b id="fontSizeValue">36</b></label>
 <input id="fontSize" type="range" min="16" max="100" value="36" oninput="previewText()">
-<label>بلاصة الكتابة يمين / يسار: <b id="textXValue">50%</b></label>
+<label>يمين / يسار <b id="textXValue">50%</b></label>
 <input id="textX" type="range" min="5" max="95" value="50" oninput="previewText()">
-<label>بلاصة الكتابة فوق / تحت: <b id="textYValue">50%</b></label>
+<label>فوق / تحت <b id="textYValue">50%</b></label>
 <input id="textY" type="range" min="5" max="95" value="50" oninput="previewText()">
-
-<button class="wideBtn" onclick="applyText()">✍️ تثبيت الكتابة في الصورة</button>
+<button class="wideBtn" onclick="applyText()">تثبيت الكتابة</button>
 </div>
 
-<textarea id="ocrText" placeholder="النص المستخرج غادي يبان هنا"></textarea>
-<p id="message"></p>
+<div id="morePanel" class="toolPanel">
+<h3>🛠️ أدوات أخرى</h3>
+<button class="wideBtn secondary" onclick="rotatePage()">↻ تدوير الصفحة</button>
+<button class="wideBtn secondary" onclick="addPage()">➕ زيادة صفحة</button>
+<button class="wideBtn secondary" onclick="deletePage()">🗑️ حذف الصفحة</button>
+<button class="wideBtn secondary" onclick="extractText()">𝐓 استخراج النص OCR</button>
+<button class="wideBtn" onclick="saveDocument()">💾 حفظ الوثيقة</button>
+<button class="wideBtn secondary" onclick="downloadPDF()">📕 تحميل PDF</button>
+<button class="wideBtn" onclick="printDocument()">🖨️ طباعة</button>
+<button class="wideBtn secondary" onclick="sharePDF()">📤 مشاركة</button>
+</div>
 
-<button class="wideBtn" onclick="saveDocument()">💾 Enregistrer</button>
-<button class="wideBtn secondary" onclick="downloadPDF()">📕 Télécharger PDF</button>
-<button class="wideBtn" onclick="printDocument()">🖨️ طباعة الوثيقة</button>
-<button class="wideBtn secondary" onclick="sharePDF()">📤 Partager</button>
+<div id="editorToolbar" class="editorToolbar">
+<button data-tool="crop" onclick="showTool('crop')"><b>✂️</b>قص</button>
+<button data-tool="adjust" onclick="showTool('adjust')"><b>🎨</b>تعديل</button>
+<button data-tool="text" onclick="showTool('text')"><b>✍️</b>كتابة</button>
+<button onclick="saveDocument()"><b>💾</b>حفظ</button>
+<button data-tool="more" onclick="showTool('more')"><b>•••</b>المزيد</button>
 </div>
 
 <input id="cameraInput" type="file" accept="image/*" capture="environment" multiple hidden>
@@ -202,85 +212,59 @@ body{margin:0;background:#f6f7f7;color:#111;padding-bottom:92px}
 <script>
 const $=id=>document.getElementById(id);
 let documents=JSON.parse(localStorage.getItem("scanProDocs")||"[]");
-let currentDoc=null;
-let currentPage=0;
-let currentFilter="magic";
+let currentDoc=null,currentPage=0,currentFilter="magic",activeTool="adjust";
 
 function saveDocs(){
- try{
-  localStorage.setItem("scanProDocs",JSON.stringify(documents));
-  return true;
- }catch(e){
-  alert("الذاكرة عامرة. مسح شي وثائق قديمة أو نقص عدد الصفحات.");
-  return false;
- }
+ try{localStorage.setItem("scanProDocs",JSON.stringify(documents));return true}
+ catch(e){alert("الذاكرة عامرة، مسح وثائق قديمة");return false}
 }
-function esc(text){
- return String(text||"").replaceAll("&","&amp;")
- .replaceAll("<","&lt;").replaceAll(">","&gt;")
- .replaceAll('"',"&quot;");
+function esc(t){
+ return String(t||"").replaceAll("&","&amp;").replaceAll("<","&lt;")
+ .replaceAll(">","&gt;").replaceAll('"',"&quot;");
 }
 function formatDate(time){
  return new Date(time).toLocaleString("fr-FR",{
-  day:"2-digit",month:"2-digit",year:"numeric",
-  hour:"2-digit",minute:"2-digit"
+  day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"
  });
 }
 function renderDocs(){
- const query=$("search").value.toLowerCase();
- const list=documents.filter(doc=>doc.name.toLowerCase().includes(query));
-
- if(!list.length){
-  $("docs").innerHTML='<div class="empty">📄<br>ما كاينة حتى وثيقة دابا<br>اضغط على الكاميرا وبدا Scan</div>';
-  return;
- }
-
- $("docs").innerHTML=list.map(doc=>`
+ const q=$("search").value.toLowerCase();
+ const list=documents.filter(d=>d.name.toLowerCase().includes(q));
+ $("docs").innerHTML=list.length?list.map(doc=>`
  <div class="doc" onclick="openDocument('${doc.id}')">
-  <img class="thumb" src="${doc.pages[0]}" alt="">
-  <div class="docInfo">
-   <div class="docName">${esc(doc.name)}</div>
-   <div class="docMeta">${formatDate(doc.created)} | ▤ ${doc.pages.length}</div>
-  </div>
-  <button class="delete" onclick="event.stopPropagation();deleteDocument('${doc.id}')">🗑️</button>
- </div>`).join("");
+ <img class="thumb" src="${doc.pages[0]}">
+ <div class="docInfo">
+ <div class="docName">${esc(doc.name)}</div>
+ <div class="docMeta">${formatDate(doc.created)} | ▤ ${doc.pages.length}</div>
+ </div>
+ <button class="delete" onclick="event.stopPropagation();deleteDocument('${doc.id}')">🗑️</button>
+ </div>`).join(""):'<div class="empty">📄<br>ما كاينة حتى وثيقة<br>اضغط على الكاميرا وبدا Scan</div>';
 }
 function deleteDocument(id){
  if(!confirm("تمسح هاد الوثيقة؟"))return;
- documents=documents.filter(doc=>doc.id!==id);
+ documents=documents.filter(d=>d.id!==id);
  saveDocs();renderDocs();
 }
 function createDocument(name){
  currentDoc={
   id:Date.now().toString(),
   name:name||"Scan "+new Date().toLocaleDateString("fr-FR"),
-  created:Date.now(),
-  pages:[]
+  created:Date.now(),pages:[]
  };
  currentPage=0;
 }
-function startScan(name){
- createDocument(name);
- $("cameraInput").click();
-}
-function importImages(){
- createDocument("Document importé");
- $("galleryInput").click();
-}
-function addPage(){
- $("cameraInput").click();
-}
+function startScan(name){createDocument(name);$("cameraInput").click()}
+function importImages(){createDocument("Document importé");$("galleryInput").click()}
+function addPage(){$("cameraInput").click()}
+
 async function handleFiles(files){
  if(!files.length)return;
-
  for(const file of files){
-  const image=await loadImage(file);
-  currentDoc.pages.push(processImage(image,currentFilter,0));
+  const img=await loadImage(file);
+  currentDoc.pages.push(processImage(img,currentFilter,0));
  }
-
  currentPage=currentDoc.pages.length-files.length;
  showEditor();
- $("message").textContent="✅ تزادت الصفحة";
 }
 function loadImage(file){
  return new Promise((resolve,reject)=>{
@@ -296,28 +280,21 @@ function loadImage(file){
  });
 }
 function processImage(img,filter,rotation){
- const maxSize=1600;
- let width=img.naturalWidth;
- let height=img.naturalHeight;
- const scale=Math.min(1,maxSize/Math.max(width,height));
- width=Math.round(width*scale);
- height=Math.round(height*scale);
-
+ const scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
+ const width=Math.round(img.naturalWidth*scale);
+ const height=Math.round(img.naturalHeight*scale);
  const canvas=document.createElement("canvas");
  const rotated=rotation%180!==0;
  canvas.width=rotated?height:width;
  canvas.height=rotated?width:height;
-
  const ctx=canvas.getContext("2d");
  ctx.fillStyle="#fff";
  ctx.fillRect(0,0,canvas.width,canvas.height);
  ctx.translate(canvas.width/2,canvas.height/2);
  ctx.rotate(rotation*Math.PI/180);
-
  if(filter==="magic")ctx.filter="contrast(1.35) brightness(1.12) saturate(1.15)";
  if(filter==="gray")ctx.filter="grayscale(1) contrast(1.25) brightness(1.08)";
  if(filter==="bw")ctx.filter="grayscale(1) contrast(1.8) brightness(1.18)";
-
  ctx.drawImage(img,-width/2,-height/2,width,height);
  return canvas.toDataURL("image/jpeg",.88);
 }
@@ -339,10 +316,7 @@ async function rotatePage(){
  showEditor(false);
 }
 function deletePage(){
- if(currentDoc.pages.length===1){
-  alert("خاص تبقى صفحة وحدة على الأقل");
-  return;
- }
+ if(currentDoc.pages.length===1)return alert("خاص تبقى صفحة وحدة");
  currentDoc.pages.splice(currentPage,1);
  currentPage=Math.max(0,currentPage-1);
  showEditor(false);
@@ -354,33 +328,27 @@ function resetTools(){
  $("saturation").value=100;
  $("preview").style.clipPath="";
  $("preview").style.filter="";
- previewCrop();
- previewAdjust();
- previewText();
+ previewCrop();previewAdjust();previewText();
 }
 function showEditor(resetName=true){
  $("home").style.display="none";
  $("editor").style.display="block";
+ $("editorToolbar").style.display="grid";
  if(resetName)$("docName").value=currentDoc.name;
  $("preview").src=currentDoc.pages[currentPage];
-
- $("pages").innerHTML=currentDoc.pages.map((page,index)=>`
- <img class="pageThumb ${index===currentPage?"active":""}"
- src="${page}" onclick="selectPage(${index})">`).join("");
-
- document.querySelectorAll("[data-filter]").forEach(btn=>{
-  btn.classList.toggle("active",btn.dataset.filter===currentFilter);
- });
-
+ $("pages").innerHTML=currentDoc.pages.map((p,i)=>
+ `<img class="pageThumb ${i===currentPage?"active":""}" src="${p}" onclick="selectPage(${i})">`
+ ).join("");
+ document.querySelectorAll("[data-filter]").forEach(b=>
+  b.classList.toggle("active",b.dataset.filter===currentFilter)
+ );
  resetTools();
+ showTool(activeTool);
  window.scrollTo(0,0);
 }
-function selectPage(index){
- currentPage=index;
- showEditor(false);
-}
+function selectPage(i){currentPage=i;showEditor(false)}
 function openDocument(id){
- const doc=documents.find(x=>x.id===id);
+ const doc=documents.find(d=>d.id===id);
  if(!doc)return;
  currentDoc=JSON.parse(JSON.stringify(doc));
  currentPage=0;
@@ -388,29 +356,36 @@ function openDocument(id){
 }
 function goHome(){
  $("editor").style.display="none";
+ $("editorToolbar").style.display="none";
+ document.querySelectorAll(".toolPanel").forEach(p=>p.classList.remove("open"));
  $("home").style.display="block";
  renderDocs();
 }
+function showTool(tool){
+ activeTool=tool;
+ ["crop","adjust","text","more"].forEach(name=>{
+  $(name+"Panel").classList.toggle("open",name===tool);
+ });
+ document.querySelectorAll("[data-tool]").forEach(b=>
+  b.classList.toggle("active",b.dataset.tool===tool)
+ );
+}
 function saveDocument(){
  currentDoc.name=$("docName").value.trim()||"Document sans nom";
- const index=documents.findIndex(doc=>doc.id===currentDoc.id);
- if(index>=0)documents[index]=JSON.parse(JSON.stringify(currentDoc));
+ const i=documents.findIndex(d=>d.id===currentDoc.id);
+ if(i>=0)documents[i]=JSON.parse(JSON.stringify(currentDoc));
  else documents.unshift(JSON.parse(JSON.stringify(currentDoc)));
-
- if(saveDocs())$("message").textContent="✅ تسجلت الوثيقة في Récents";
+ if(saveDocs())$("message").textContent="✅ تسجلت الوثيقة";
 }
 
 function previewCrop(){
- const left=+$("cropLeft").value;
- const right=+$("cropRight").value;
- const top=+$("cropTop").value;
- const bottom=+$("cropBottom").value;
-
- $("cropLeftValue").textContent=left+"%";
- $("cropRightValue").textContent=right+"%";
- $("cropTopValue").textContent=top+"%";
- $("cropBottomValue").textContent=bottom+"%";
- $("preview").style.clipPath=`inset(${top}% ${right}% ${bottom}% ${left}%)`;
+ const l=+$("cropLeft").value,r=+$("cropRight").value;
+ const t=+$("cropTop").value,b=+$("cropBottom").value;
+ $("cropLeftValue").textContent=l+"%";
+ $("cropRightValue").textContent=r+"%";
+ $("cropTopValue").textContent=t+"%";
+ $("cropBottomValue").textContent=b+"%";
+ $("preview").style.clipPath=`inset(${t}% ${r}% ${b}% ${l}%)`;
 }
 async function applyCrop(){
  const img=await loadCurrentImage();
@@ -420,15 +395,9 @@ async function applyCrop(){
  const bottom=img.naturalHeight*+$("cropBottom").value/100;
  const width=img.naturalWidth-left-right;
  const height=img.naturalHeight-top-bottom;
-
- if(width<50||height<50){
-  alert("قصيتي بزاف من الصورة");
-  return;
- }
-
+ if(width<50||height<50)return alert("قصيتي بزاف");
  const canvas=document.createElement("canvas");
- canvas.width=width;
- canvas.height=height;
+ canvas.width=width;canvas.height=height;
  canvas.getContext("2d").drawImage(img,left,top,width,height,0,0,width,height);
  currentDoc.pages[currentPage]=canvas.toDataURL("image/jpeg",.92);
  showEditor(false);
@@ -447,164 +416,108 @@ function previewAdjust(){
 async function applyAdjust(){
  const img=await loadCurrentImage();
  const canvas=document.createElement("canvas");
- canvas.width=img.naturalWidth;
- canvas.height=img.naturalHeight;
+ canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
  const ctx=canvas.getContext("2d");
  ctx.filter=adjustFilter();
  ctx.drawImage(img,0,0);
  currentDoc.pages[currentPage]=canvas.toDataURL("image/jpeg",.92);
  showEditor(false);
- $("message").textContent="✅ تطبق تعديل الصورة";
+ $("message").textContent="✅ تطبق التعديل";
 }
 
 function previewText(){
- const overlay=$("textOverlay");
- overlay.textContent=$("overlayText").value;
- overlay.style.fontFamily=$("fontFamily").value;
- overlay.style.color=$("textColor").value;
- overlay.style.fontSize=$("fontSize").value+"px";
- overlay.style.left=$("textX").value+"%";
- overlay.style.top=$("textY").value+"%";
+ const o=$("textOverlay");
+ o.textContent=$("overlayText").value;
+ o.style.fontFamily=$("fontFamily").value;
+ o.style.color=$("textColor").value;
+ o.style.fontSize=$("fontSize").value+"px";
+ o.style.left=$("textX").value+"%";
+ o.style.top=$("textY").value+"%";
  $("fontSizeValue").textContent=$("fontSize").value;
  $("textXValue").textContent=$("textX").value+"%";
  $("textYValue").textContent=$("textY").value+"%";
 }
 async function applyText(){
  const text=$("overlayText").value.trim();
- if(!text){
-  alert("كتب النص أولا");
-  return;
- }
-
+ if(!text)return alert("كتب النص أولا");
  const img=await loadCurrentImage();
  const canvas=document.createElement("canvas");
- canvas.width=img.naturalWidth;
- canvas.height=img.naturalHeight;
+ canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
  const ctx=canvas.getContext("2d");
  ctx.drawImage(img,0,0);
-
- const previewWidth=$("preview").clientWidth||img.naturalWidth;
- const scale=img.naturalWidth/previewWidth;
- const size=+$("fontSize").value*scale;
-
- ctx.font=`bold ${size}px ${$("fontFamily").value}`;
+ const scale=img.naturalWidth/($("preview").clientWidth||img.naturalWidth);
+ ctx.font=`bold ${+$("fontSize").value*scale}px ${$("fontFamily").value}`;
  ctx.fillStyle=$("textColor").value;
- ctx.textAlign="center";
- ctx.textBaseline="middle";
+ ctx.textAlign="center";ctx.textBaseline="middle";
  ctx.fillText(
   text,
   img.naturalWidth*+$("textX").value/100,
   img.naturalHeight*+$("textY").value/100
  );
-
  currentDoc.pages[currentPage]=canvas.toDataURL("image/jpeg",.92);
  $("overlayText").value="";
  showEditor(false);
- $("message").textContent="✅ تزادت الكتابة في الصورة";
+ $("message").textContent="✅ تزادت الكتابة";
 }
 
 async function makePDFBlob(){
  const {jsPDF}=window.jspdf;
- const pdf=new jsPDF({unit:"mm",format:"a4",orientation:"portrait"});
-
+ const pdf=new jsPDF({unit:"mm",format:"a4"});
  for(let i=0;i<currentDoc.pages.length;i++){
-  if(i>0)pdf.addPage();
+  if(i)pdf.addPage();
   const img=new Image();
   img.src=currentDoc.pages[i];
   await img.decode();
-
-  const margin=8;
-  const ratio=Math.min(
-   (210-margin*2)/img.naturalWidth,
-   (297-margin*2)/img.naturalHeight
-  );
-  const width=img.naturalWidth*ratio;
-  const height=img.naturalHeight*ratio;
-
-  pdf.addImage(
-   currentDoc.pages[i],"JPEG",
-   (210-width)/2,(297-height)/2,width,height
-  );
+  const ratio=Math.min(194/img.naturalWidth,281/img.naturalHeight);
+  const w=img.naturalWidth*ratio,h=img.naturalHeight*ratio;
+  pdf.addImage(currentDoc.pages[i],"JPEG",(210-w)/2,(297-h)/2,w,h);
  }
  return pdf.output("blob");
 }
 async function downloadPDF(){
  currentDoc.name=$("docName").value.trim()||"document";
- $("message").textContent="⏳ كنصايب PDF...";
  const blob=await makePDFBlob();
- const link=document.createElement("a");
- link.href=URL.createObjectURL(blob);
- link.download=currentDoc.name+".pdf";
- link.click();
- URL.revokeObjectURL(link.href);
- $("message").textContent="✅ تحمل PDF";
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download=currentDoc.name+".pdf";
+ a.click();
+ URL.revokeObjectURL(a.href);
 }
 async function sharePDF(){
  currentDoc.name=$("docName").value.trim()||"document";
  const blob=await makePDFBlob();
  const file=new File([blob],currentDoc.name+".pdf",{type:"application/pdf"});
-
  if(navigator.canShare&&navigator.canShare({files:[file]})){
   await navigator.share({title:currentDoc.name,files:[file]});
- }else{
-  downloadPDF();
- }
+ }else downloadPDF();
 }
 function printDocument(){
- const printWindow=window.open("","_blank");
- if(!printWindow){
-  alert("المتصفح منع نافذة الطباعة");
-  return;
- }
-
- const pages=currentDoc.pages.map(page=>
-  `<div class="page"><img src="${page}"></div>`
- ).join("");
-
- printWindow.document.write(`
- <!DOCTYPE html>
- <html>
- <head>
- <title>${esc($("docName").value||"Document")}</title>
- <style>
- body{margin:0}
- .page{height:100vh;display:flex;align-items:center;justify-content:center;page-break-after:always}
- img{max-width:100%;max-height:100%;object-fit:contain}
- @page{size:A4;margin:8mm}
- </style>
- </head>
- <body>${pages}
- <script>window.onload=function(){window.print()};<\/script>
- </body>
- </html>`);
- printWindow.document.close();
+ const w=window.open("","_blank");
+ if(!w)return alert("المتصفح منع الطباعة");
+ const pages=currentDoc.pages.map(p=>`<div class="page"><img src="${p}"></div>`).join("");
+ w.document.write(`<!DOCTYPE html><html><head><title>${esc($("docName").value)}</title>
+ <style>body{margin:0}.page{height:100vh;display:flex;align-items:center;justify-content:center;page-break-after:always}img{max-width:100%;max-height:100%;object-fit:contain}@page{size:A4;margin:8mm}</style>
+ </head><body>${pages}<script>window.onload=()=>window.print()<\/script></body></html>`);
+ w.document.close();
 }
 async function extractText(){
  $("ocrText").style.display="block";
- $("ocrText").value="";
- $("message").textContent="⏳ كنستخرج النص... هاد العملية تقدر تطول شوية";
-
+ $("message").textContent="⏳ كنستخرج النص...";
  try{
-  const result=await Tesseract.recognize(
-   currentDoc.pages[currentPage],
-   "ara+fra+eng"
-  );
+  const result=await Tesseract.recognize(currentDoc.pages[currentPage],"ara+fra+eng");
   $("ocrText").value=result.data.text;
-  $("message").textContent="✅ سالا استخراج النص";
+  $("message").textContent="✅ سالا OCR";
  }catch(e){
-  $("message").textContent="⚠️ ما قدرناش نستخرجو النص. تأكد من الإنترنت.";
+  $("message").textContent="⚠️ ما قدرناش نستخرجو النص";
  }
 }
 
 $("cameraInput").addEventListener("change",e=>{
- handleFiles([...e.target.files]);
- e.target.value="";
+ handleFiles([...e.target.files]);e.target.value="";
 });
 $("galleryInput").addEventListener("change",e=>{
- handleFiles([...e.target.files]);
- e.target.value="";
+ handleFiles([...e.target.files]);e.target.value="";
 });
-
 renderDocs();
 </script>
 </body>
